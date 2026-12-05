@@ -1,4 +1,4 @@
-# phiper (development version)
+# phiper 0.4.24 (2026-12-05)
 
 ## Peptide libraries
 
