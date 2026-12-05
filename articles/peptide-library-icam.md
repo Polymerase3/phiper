@@ -17,21 +17,21 @@ library(dplyr)
 
 peplib <- get_peptide_library("icam") %>%
   collect()
-#> [09:30:39] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:20:24] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = icam, force_refresh = FALSE)
-#> [09:30:39] INFO  Opened DuckDB connection
+#> [10:20:24] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_icam
-#> [09:30:39] INFO  Starting download
+#> [10:20:24] INFO  Starting download
 #>                    - dest:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/icam_library_09.10.26.rds
-#> [09:30:39] OK    Download succeeded (method = <getOption()>)
-#> [09:30:42] OK    Download complete and loaded into R
-#> [09:30:46] INFO  Importing sanitized metadata into DuckDB cache...
-#> [09:30:48] OK    peptide_meta_icam table created in DuckDB cache
-#> [09:30:48] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 9.371s
+#> [10:20:24] OK    Download succeeded (method = <getOption()>)
+#> [10:20:27] OK    Download complete and loaded into R
+#> [10:20:31] INFO  Importing sanitized metadata into DuckDB cache...
+#> [10:20:33] OK    peptide_meta_icam table created in DuckDB cache
+#> [10:20:33] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 9.286s
 ```
 
 All columns beginning with `is_` are binary dummy variables: `1`

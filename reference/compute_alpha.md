@@ -161,80 +161,80 @@ formula:
 ``` r
 pd <- load_example_data()
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/RtmpdA85ZF/duckdb
+#> ℹ /tmp/RtmpoAg02N/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
 #> ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
 #> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 #> ℹ See ?duckdb_storage for details and alternatives.
-#> [09:23:24] INFO  Constructing <phip_data> object
+#> [10:12:28] INFO  Constructing <phip_data> object
 #>                  -> create_data()
-#> [09:23:24] INFO  Fetching peptide metadata library via get_peptide_library()
+#> [10:12:28] INFO  Fetching peptide metadata library via get_peptide_library()
 #>                    - libraries: combined
-#> [09:23:24] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:12:28] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/RtmpdA85ZF/duckdb
+#> ℹ /tmp/RtmpoAg02N/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
 #> ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
 #> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 #> ℹ See ?duckdb_storage for details and alternatives.
-#> [09:23:24] INFO  Opened DuckDB connection
+#> [10:12:28] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [09:23:24] INFO  Starting download
+#> [10:12:28] INFO  Starting download
 #>                    - dest:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/combined_library_16.07.26.rds
-#> [09:23:25] OK    Download succeeded (method = <getOption()>)
-#> [09:23:25] OK    Checksum verified (SHA-256 match)
-#> [09:23:29] OK    Download complete and loaded into R
-#> [09:23:35] INFO  Importing sanitized metadata into DuckDB cache...
-#> [09:23:37] OK    peptide_meta_combined table created in DuckDB cache
-#> [09:23:37] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 12.603s
-#> [09:23:37] OK    Peptide metadata acquired
-#> [09:23:37] INFO  Validating <phip_data>
+#> [10:12:28] OK    Download succeeded (method = <getOption()>)
+#> [10:12:28] OK    Checksum verified (SHA-256 match)
+#> [10:12:33] OK    Download complete and loaded into R
+#> [10:12:39] INFO  Importing sanitized metadata into DuckDB cache...
+#> [10:12:41] OK    peptide_meta_combined table created in DuckDB cache
+#> [10:12:41] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 12.85s
+#> [10:12:41] OK    Peptide metadata acquired
+#> [10:12:41] INFO  Validating <phip_data>
 #>                  -> validate_phip_data()
-#> [09:23:37] INFO  Checking structural requirements (shape & mandatory columns)
-#> [09:23:37] INFO  Checking outcome family availability (exist / fold_change /
+#> [10:12:41] INFO  Checking structural requirements (shape & mandatory columns)
+#> [10:12:41] INFO  Checking outcome family availability (exist / fold_change /
 #>                  raw_counts)
-#> [09:23:37] INFO  Checking collisions with reserved names
+#> [10:12:41] INFO  Checking collisions with reserved names
 #>                    - subject_id, sample_id, timepoint, peptide_id, exist,
 #>                      fold_change, counts_input, counts_hit
-#> [09:23:37] INFO  Ensuring all columns are atomic (no list-cols)
-#> [09:23:37] INFO  Checking key uniqueness
-#> [09:23:37] INFO  Validating value ranges & types for outcomes
+#> [10:12:41] INFO  Ensuring all columns are atomic (no list-cols)
+#> [10:12:41] INFO  Checking key uniqueness
+#> [10:12:41] INFO  Validating value ranges & types for outcomes
 #> Warning: Missing values are always removed in SQL aggregation functions.
 #> Use `na.rm = TRUE` to silence this warning
 #> This warning is displayed once every 8 hours.
-#> [09:23:37] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
+#> [10:12:41] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
 #>                    - warn threshold: 50%
-#> [09:23:37] INFO  Checking peptide_id coverage against peptide_library
-#> [09:23:37] INFO  Checking full grid completeness (peptide * sample)
-#> [09:23:37] INFO  Counts table is not a full peptide * sample grid
+#> [10:12:41] INFO  Checking peptide_id coverage against peptide_library
+#> [10:12:41] INFO  Checking full grid completeness (peptide * sample)
+#> [10:12:41] INFO  Counts table is not a full peptide * sample grid
 #>                    - observed rows: 80000
 #>                    - expected rows: 156000
-#> Warning: [09:23:37] WARN  Grid remains incomplete (auto_expand = FALSE).
+#> Warning: [10:12:41] WARN  Grid remains incomplete (auto_expand = FALSE).
 #>                  -> grid completeness
 #>                    - observed rows: 80000
 #>                    - expected rows: 156000.
-#> [09:23:37] OK    Validating <phip_data> - done
-#>                  -> elapsed: 0.413s
-#> [09:23:37] OK    Constructing <phip_data> object - done
-#>                  -> elapsed: 13.059s
+#> [10:12:41] OK    Validating <phip_data> - done
+#>                  -> elapsed: 0.425s
+#> [10:12:41] OK    Constructing <phip_data> object - done
+#>                  -> elapsed: 13.324s
 # phip_data input: peptide-level diversity by group
 out <- compute_alpha(
   pd, group_cols = "group", ranks = "peptide_id"
 )
-#> [09:23:37] INFO  Computing alpha diversity (<phip_data>)
+#> [10:12:41] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id'
-#> [09:23:38] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.22s
+#> [10:12:41] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.232s
 
 # include interaction of multiple grouping variables
 out2 <- compute_alpha(
@@ -243,11 +243,11 @@ out2 <- compute_alpha(
   ranks = c("peptide_id", "family", "genus"),
   group_interaction = TRUE
 )
-#> [09:23:38] INFO  Computing alpha diversity (<phip_data>)
+#> [10:12:41] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group', 'timepoint'; ranks: 'peptide_id',
 #>                     'family', 'genus'
-#> [09:23:39] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 1.634s
+#> [10:12:43] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 1.862s
 
 # interaction only (returns a single element named "group * timepoint")
 out3 <- compute_alpha(
@@ -257,10 +257,10 @@ out3 <- compute_alpha(
   group_interaction = TRUE,
   interaction_only = TRUE
 )
-#> [09:23:39] INFO  Computing alpha diversity (<phip_data>)
+#> [10:12:43] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group', 'timepoint'; ranks: 'peptide_id'
-#> [09:23:39] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.207s
+#> [10:12:43] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.221s
 
 if (FALSE) { # \dontrun{
 # data.frame input: ranks must be columns in the data
@@ -274,8 +274,8 @@ out_thr <- compute_alpha(
   pd, group_cols = "group", ranks = "peptide_id",
   mode = "threshold", threshold = 1.5
 )
-#> [09:23:40] INFO  Computing alpha diversity (<phip_data>)
+#> [10:12:43] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id'
-#> [09:23:40] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.184s
+#> [10:12:44] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.198s
 ```

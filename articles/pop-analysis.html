@@ -133,43 +133,43 @@ groups?</p>
 (<code>T1</code>, <code>T2</code>) across 1 000 simulated peptides.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/load_example_data.html">load_example_data</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Constructing &lt;phip_data&gt; object</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Constructing &lt;phip_data&gt; object</span></span>
 <span><span class="co">#&gt;                  -&gt; create_data()</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Fetching peptide metadata library via get_peptide_library()</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Fetching peptide metadata library via get_peptide_library()</span></span>
 <span><span class="co">#&gt;                    - libraries: combined</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
 <span><span class="co">#&gt;                  -&gt; get_peptide_library(library = combined, force_refresh =</span></span>
 <span><span class="co">#&gt;                     FALSE)</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Opened DuckDB connection</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Opened DuckDB connection</span></span>
 <span><span class="co">#&gt;                    - cache dir:</span></span>
 <span><span class="co">#&gt;                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb</span></span>
 <span><span class="co">#&gt;                    - tables: peptide_meta_combined</span></span>
-<span><span class="co">#&gt; [09:30:58] OK    Using cached peptide_meta_combined (fast path)</span></span>
-<span><span class="co">#&gt; [09:30:58] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 0.054s</span></span>
-<span><span class="co">#&gt; [09:30:58] OK    Peptide metadata acquired</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Validating &lt;phip_data&gt;</span></span>
+<span><span class="co">#&gt; [10:20:42] OK    Using cached peptide_meta_combined (fast path)</span></span>
+<span><span class="co">#&gt; [10:20:42] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 0.071s</span></span>
+<span><span class="co">#&gt; [10:20:42] OK    Peptide metadata acquired</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Validating &lt;phip_data&gt;</span></span>
 <span><span class="co">#&gt;                  -&gt; validate_phip_data()</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Checking structural requirements (shape &amp; mandatory columns)</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Checking outcome family availability (exist / fold_change /</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Checking structural requirements (shape &amp; mandatory columns)</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Checking outcome family availability (exist / fold_change /</span></span>
 <span><span class="co">#&gt;                  raw_counts)</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Checking collisions with reserved names</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Checking collisions with reserved names</span></span>
 <span><span class="co">#&gt;                    - subject_id, sample_id, timepoint, peptide_id, exist,</span></span>
 <span><span class="co">#&gt;                      fold_change, counts_input, counts_hit</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Ensuring all columns are atomic (no list-cols)</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Checking key uniqueness</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Validating value ranges &amp; types for outcomes</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Assessing sparsity (NA/zero prevalence vs threshold)</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Ensuring all columns are atomic (no list-cols)</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Checking key uniqueness</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Validating value ranges &amp; types for outcomes</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Assessing sparsity (NA/zero prevalence vs threshold)</span></span>
 <span><span class="co">#&gt;                    - warn threshold: 50%</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Checking peptide_id coverage against peptide_library</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Checking full grid completeness (peptide * sample)</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  Counts table is not a full peptide * sample grid</span></span>
+<span><span class="co">#&gt; [10:20:42] INFO  Checking peptide_id coverage against peptide_library</span></span>
+<span><span class="co">#&gt; [10:20:43] INFO  Checking full grid completeness (peptide * sample)</span></span>
+<span><span class="co">#&gt; [10:20:43] INFO  Counts table is not a full peptide * sample grid</span></span>
 <span><span class="co">#&gt;                    - observed rows: 80000</span></span>
 <span><span class="co">#&gt;                    - expected rows: 156000</span></span>
-<span><span class="co">#&gt; [09:30:58] OK    Validating &lt;phip_data&gt; - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 0.441s</span></span>
-<span><span class="co">#&gt; [09:30:58] OK    Constructing &lt;phip_data&gt; object - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 0.535s</span></span>
+<span><span class="co">#&gt; [10:20:43] OK    Validating &lt;phip_data&gt; - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 0.505s</span></span>
+<span><span class="co">#&gt; [10:20:43] OK    Constructing &lt;phip_data&gt; object - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 0.624s</span></span>
 <span><span class="va">pd</span></span>
 <span><span class="co">#&gt; ── &lt;phip_data&gt; ───────────────────────────────────────────────────────────────── </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -233,27 +233,27 @@ aggregated, and the binary grouping column(s).</p>
 <span>  rank_cols  <span class="op">=</span> <span class="st">"peptide_id"</span>,</span>
 <span>  group_cols <span class="op">=</span> <span class="st">"group"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  compute_pop</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:20:43] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:20:43] INFO  compute_pop</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - group_cols: group</span></span>
 <span><span class="co">#&gt;                    - exist_col : exist</span></span>
 <span><span class="co">#&gt;                    - pop_k_min : 1</span></span>
 <span><span class="co">#&gt;                    - paired : FALSE</span></span>
-<span><span class="co">#&gt; [09:30:58] INFO  ranks resolved</span></span>
+<span><span class="co">#&gt; [10:20:43] INFO  ranks resolved</span></span>
 <span><span class="co">#&gt;                    - available: peptide_id</span></span>
-<span><span class="co">#&gt; [09:30:59] INFO  computing cohort sizes and validating binary group_cols</span></span>
-<span><span class="co">#&gt; [09:30:59] INFO  computing presence per sample via k-of-n rule</span></span>
-<span><span class="co">#&gt; [09:30:59] INFO  counting present samples per feature (pop, unpaired)</span></span>
-<span><span class="co">#&gt; [09:30:59] INFO  building pairwise comparisons</span></span>
-<span><span class="co">#&gt; [09:31:00] OK    materialized; computing Fisher p-values</span></span>
-<span><span class="co">#&gt;                    - table: ph_pop_20261205_093059</span></span>
-<span><span class="co">#&gt; [09:31:01] OK    done (compute_pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:20:43] INFO  computing cohort sizes and validating binary group_cols</span></span>
+<span><span class="co">#&gt; [10:20:43] INFO  computing presence per sample via k-of-n rule</span></span>
+<span><span class="co">#&gt; [10:20:43] INFO  counting present samples per feature (pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:20:43] INFO  building pairwise comparisons</span></span>
+<span><span class="co">#&gt; [10:20:45] OK    materialized; computing Fisher p-values</span></span>
+<span><span class="co">#&gt;                    - table: ph_pop_20261205_102043</span></span>
+<span><span class="co">#&gt; [10:20:46] OK    done (compute_pop, unpaired)</span></span>
 <span><span class="co">#&gt;                    - rows : 1950</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - k_min : 1</span></span>
-<span><span class="co">#&gt; [09:31:01] OK    compute_pop - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 2.468s</span></span></code></pre></div>
+<span><span class="co">#&gt; [10:20:46] OK    compute_pop - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 2.673s</span></span></code></pre></div>
 <p>The result is a plain <code>data.frame</code> with one row per
 <code>(rank, feature, group pair)</code>:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -370,27 +370,27 @@ grouping variables in one call.</p>
 <span>  rank_cols  <span class="op">=</span> <span class="st">"peptide_id"</span>,</span>
 <span>  group_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"timepoint"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [09:31:01] INFO  compute_pop</span></span>
-<span><span class="co">#&gt; [09:31:01] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:20:46] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:20:46] INFO  compute_pop</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - group_cols: group, timepoint</span></span>
 <span><span class="co">#&gt;                    - exist_col : exist</span></span>
 <span><span class="co">#&gt;                    - pop_k_min : 1</span></span>
 <span><span class="co">#&gt;                    - paired : FALSE</span></span>
-<span><span class="co">#&gt; [09:31:01] INFO  ranks resolved</span></span>
+<span><span class="co">#&gt; [10:20:46] INFO  ranks resolved</span></span>
 <span><span class="co">#&gt;                    - available: peptide_id</span></span>
-<span><span class="co">#&gt; [09:31:01] INFO  computing cohort sizes and validating binary group_cols</span></span>
-<span><span class="co">#&gt; [09:31:02] INFO  computing presence per sample via k-of-n rule</span></span>
-<span><span class="co">#&gt; [09:31:02] INFO  counting present samples per feature (pop, unpaired)</span></span>
-<span><span class="co">#&gt; [09:31:02] INFO  building pairwise comparisons</span></span>
-<span><span class="co">#&gt; [09:31:04] OK    materialized; computing Fisher p-values</span></span>
-<span><span class="co">#&gt;                    - table: ph_pop_20261205_093102</span></span>
-<span><span class="co">#&gt; [09:31:05] OK    done (compute_pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:20:46] INFO  computing cohort sizes and validating binary group_cols</span></span>
+<span><span class="co">#&gt; [10:20:46] INFO  computing presence per sample via k-of-n rule</span></span>
+<span><span class="co">#&gt; [10:20:46] INFO  counting present samples per feature (pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:20:46] INFO  building pairwise comparisons</span></span>
+<span><span class="co">#&gt; [10:20:48] OK    materialized; computing Fisher p-values</span></span>
+<span><span class="co">#&gt;                    - table: ph_pop_20261205_102046</span></span>
+<span><span class="co">#&gt; [10:20:50] OK    done (compute_pop, unpaired)</span></span>
 <span><span class="co">#&gt;                    - rows : 3900</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - k_min : 1</span></span>
-<span><span class="co">#&gt; [09:31:05] OK    compute_pop - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 4.069s</span></span>
+<span><span class="co">#&gt; [10:20:50] OK    compute_pop - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 4.4s</span></span>
 <span></span>
 <span><span class="co"># One block of rows per group column</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">pop_multi</span><span class="op">$</span><span class="va">group_col</span><span class="op">)</span></span>
@@ -434,27 +434,27 @@ calling a sample positive — useful for filtering out singleton hits.</p>
 <span>  group_cols <span class="op">=</span> <span class="st">"group"</span>,</span>
 <span>  pop_k_min  <span class="op">=</span> <span class="fl">2L</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [09:31:05] INFO  compute_pop</span></span>
-<span><span class="co">#&gt; [09:31:05] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:20:50] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:20:50] INFO  compute_pop</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - group_cols: group</span></span>
 <span><span class="co">#&gt;                    - exist_col : exist</span></span>
 <span><span class="co">#&gt;                    - pop_k_min : 2</span></span>
 <span><span class="co">#&gt;                    - paired : FALSE</span></span>
-<span><span class="co">#&gt; [09:31:05] INFO  ranks resolved</span></span>
+<span><span class="co">#&gt; [10:20:50] INFO  ranks resolved</span></span>
 <span><span class="co">#&gt;                    - available: peptide_id</span></span>
-<span><span class="co">#&gt; [09:31:05] INFO  computing cohort sizes and validating binary group_cols</span></span>
-<span><span class="co">#&gt; [09:31:06] INFO  computing presence per sample via k-of-n rule</span></span>
-<span><span class="co">#&gt; [09:31:06] INFO  counting present samples per feature (pop, unpaired)</span></span>
-<span><span class="co">#&gt; [09:31:06] INFO  building pairwise comparisons</span></span>
-<span><span class="co">#&gt; [09:31:07] OK    materialized; computing Fisher p-values</span></span>
-<span><span class="co">#&gt;                    - table: ph_pop_20261205_093106</span></span>
-<span><span class="co">#&gt; [09:31:07] OK    done (compute_pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:20:50] INFO  computing cohort sizes and validating binary group_cols</span></span>
+<span><span class="co">#&gt; [10:20:51] INFO  computing presence per sample via k-of-n rule</span></span>
+<span><span class="co">#&gt; [10:20:51] INFO  counting present samples per feature (pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:20:51] INFO  building pairwise comparisons</span></span>
+<span><span class="co">#&gt; [10:20:52] OK    materialized; computing Fisher p-values</span></span>
+<span><span class="co">#&gt;                    - table: ph_pop_20261205_102051</span></span>
+<span><span class="co">#&gt; [10:20:52] OK    done (compute_pop, unpaired)</span></span>
 <span><span class="co">#&gt;                    - rows : 0</span></span>
 <span><span class="co">#&gt;                    - ranks :</span></span>
 <span><span class="co">#&gt;                    - k_min : 2</span></span>
-<span><span class="co">#&gt; [09:31:07] OK    compute_pop - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 1.726s</span></span>
+<span><span class="co">#&gt; [10:20:52] OK    compute_pop - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 1.889s</span></span>
 <span></span>
 <span><span class="co"># Higher k_min → fewer positives</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">pop_k2</span><span class="op">$</span><span class="va">n1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">pop_group</span><span class="op">$</span><span class="va">n1</span><span class="op">)</span></span>
@@ -478,24 +478,24 @@ from the same subject across timepoints.</p>
 <span>  group_cols <span class="op">=</span> <span class="st">"timepoint"</span>,</span>
 <span>  paired     <span class="op">=</span> <span class="st">"subject_id"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [09:31:07] INFO  compute_pop</span></span>
-<span><span class="co">#&gt; [09:31:07] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:20:52] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:20:52] INFO  compute_pop</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - group_cols: timepoint</span></span>
 <span><span class="co">#&gt;                    - exist_col : exist</span></span>
 <span><span class="co">#&gt;                    - pop_k_min : 1</span></span>
 <span><span class="co">#&gt;                    - paired : subject_id</span></span>
-<span><span class="co">#&gt; [09:31:07] INFO  ranks resolved</span></span>
+<span><span class="co">#&gt; [10:20:52] INFO  ranks resolved</span></span>
 <span><span class="co">#&gt;                    - available: peptide_id</span></span>
-<span><span class="co">#&gt; [09:31:07] INFO  computing cohort sizes and validating binary group_cols</span></span>
-<span><span class="co">#&gt; [09:31:07] INFO  computing presence per sample via k-of-n rule</span></span>
-<span><span class="co">#&gt; [09:31:07] INFO  paired design: running McNemar exact (binomial)</span></span>
-<span><span class="co">#&gt; [09:31:09] OK    done (compute_pop, paired)</span></span>
+<span><span class="co">#&gt; [10:20:52] INFO  computing cohort sizes and validating binary group_cols</span></span>
+<span><span class="co">#&gt; [10:20:53] INFO  computing presence per sample via k-of-n rule</span></span>
+<span><span class="co">#&gt; [10:20:53] INFO  paired design: running McNemar exact (binomial)</span></span>
+<span><span class="co">#&gt; [10:20:55] OK    done (compute_pop, paired)</span></span>
 <span><span class="co">#&gt;                    - rows : 1950</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - k_min : 1</span></span>
-<span><span class="co">#&gt; [09:31:09] OK    compute_pop - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 2.101s</span></span>
+<span><span class="co">#&gt; [10:20:55] OK    compute_pop - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 2.299s</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pop_paired</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         rank        feature group_col group1 n1 N1      prop1  percent1 group2</span></span>

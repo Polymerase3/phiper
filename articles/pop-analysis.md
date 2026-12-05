@@ -36,43 +36,43 @@ peptides.
 ``` r
 
 pd <- load_example_data()
-#> [09:30:58] INFO  Constructing <phip_data> object
+#> [10:20:42] INFO  Constructing <phip_data> object
 #>                  -> create_data()
-#> [09:30:58] INFO  Fetching peptide metadata library via get_peptide_library()
+#> [10:20:42] INFO  Fetching peptide metadata library via get_peptide_library()
 #>                    - libraries: combined
-#> [09:30:58] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:20:42] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [09:30:58] INFO  Opened DuckDB connection
+#> [10:20:42] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [09:30:58] OK    Using cached peptide_meta_combined (fast path)
-#> [09:30:58] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.054s
-#> [09:30:58] OK    Peptide metadata acquired
-#> [09:30:58] INFO  Validating <phip_data>
+#> [10:20:42] OK    Using cached peptide_meta_combined (fast path)
+#> [10:20:42] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.071s
+#> [10:20:42] OK    Peptide metadata acquired
+#> [10:20:42] INFO  Validating <phip_data>
 #>                  -> validate_phip_data()
-#> [09:30:58] INFO  Checking structural requirements (shape & mandatory columns)
-#> [09:30:58] INFO  Checking outcome family availability (exist / fold_change /
+#> [10:20:42] INFO  Checking structural requirements (shape & mandatory columns)
+#> [10:20:42] INFO  Checking outcome family availability (exist / fold_change /
 #>                  raw_counts)
-#> [09:30:58] INFO  Checking collisions with reserved names
+#> [10:20:42] INFO  Checking collisions with reserved names
 #>                    - subject_id, sample_id, timepoint, peptide_id, exist,
 #>                      fold_change, counts_input, counts_hit
-#> [09:30:58] INFO  Ensuring all columns are atomic (no list-cols)
-#> [09:30:58] INFO  Checking key uniqueness
-#> [09:30:58] INFO  Validating value ranges & types for outcomes
-#> [09:30:58] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
+#> [10:20:42] INFO  Ensuring all columns are atomic (no list-cols)
+#> [10:20:42] INFO  Checking key uniqueness
+#> [10:20:42] INFO  Validating value ranges & types for outcomes
+#> [10:20:42] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
 #>                    - warn threshold: 50%
-#> [09:30:58] INFO  Checking peptide_id coverage against peptide_library
-#> [09:30:58] INFO  Checking full grid completeness (peptide * sample)
-#> [09:30:58] INFO  Counts table is not a full peptide * sample grid
+#> [10:20:42] INFO  Checking peptide_id coverage against peptide_library
+#> [10:20:43] INFO  Checking full grid completeness (peptide * sample)
+#> [10:20:43] INFO  Counts table is not a full peptide * sample grid
 #>                    - observed rows: 80000
 #>                    - expected rows: 156000
-#> [09:30:58] OK    Validating <phip_data> - done
-#>                  -> elapsed: 0.441s
-#> [09:30:58] OK    Constructing <phip_data> object - done
-#>                  -> elapsed: 0.535s
+#> [10:20:43] OK    Validating <phip_data> - done
+#>                  -> elapsed: 0.505s
+#> [10:20:43] OK    Constructing <phip_data> object - done
+#>                  -> elapsed: 0.624s
 pd
 #> ── <phip_data> ───────────────────────────────────────────────────────────────── 
 #> 
@@ -137,27 +137,27 @@ pop_group <- compute_pop(
   rank_cols  = "peptide_id",
   group_cols = "group"
 )
-#> [09:30:58] INFO  compute_pop
-#> [09:30:58] INFO  compute_pop
+#> [10:20:43] INFO  compute_pop
+#> [10:20:43] INFO  compute_pop
 #>                    - ranks : peptide_id
 #>                    - group_cols: group
 #>                    - exist_col : exist
 #>                    - pop_k_min : 1
 #>                    - paired : FALSE
-#> [09:30:58] INFO  ranks resolved
+#> [10:20:43] INFO  ranks resolved
 #>                    - available: peptide_id
-#> [09:30:59] INFO  computing cohort sizes and validating binary group_cols
-#> [09:30:59] INFO  computing presence per sample via k-of-n rule
-#> [09:30:59] INFO  counting present samples per feature (pop, unpaired)
-#> [09:30:59] INFO  building pairwise comparisons
-#> [09:31:00] OK    materialized; computing Fisher p-values
-#>                    - table: ph_pop_20261205_093059
-#> [09:31:01] OK    done (compute_pop, unpaired)
+#> [10:20:43] INFO  computing cohort sizes and validating binary group_cols
+#> [10:20:43] INFO  computing presence per sample via k-of-n rule
+#> [10:20:43] INFO  counting present samples per feature (pop, unpaired)
+#> [10:20:43] INFO  building pairwise comparisons
+#> [10:20:45] OK    materialized; computing Fisher p-values
+#>                    - table: ph_pop_20261205_102043
+#> [10:20:46] OK    done (compute_pop, unpaired)
 #>                    - rows : 1950
 #>                    - ranks : peptide_id
 #>                    - k_min : 1
-#> [09:31:01] OK    compute_pop - done
-#>                  -> elapsed: 2.468s
+#> [10:20:46] OK    compute_pop - done
+#>                  -> elapsed: 2.673s
 ```
 
 The result is a plain `data.frame` with one row per
@@ -222,27 +222,27 @@ pop_multi <- compute_pop(
   rank_cols  = "peptide_id",
   group_cols = c("group", "timepoint")
 )
-#> [09:31:01] INFO  compute_pop
-#> [09:31:01] INFO  compute_pop
+#> [10:20:46] INFO  compute_pop
+#> [10:20:46] INFO  compute_pop
 #>                    - ranks : peptide_id
 #>                    - group_cols: group, timepoint
 #>                    - exist_col : exist
 #>                    - pop_k_min : 1
 #>                    - paired : FALSE
-#> [09:31:01] INFO  ranks resolved
+#> [10:20:46] INFO  ranks resolved
 #>                    - available: peptide_id
-#> [09:31:01] INFO  computing cohort sizes and validating binary group_cols
-#> [09:31:02] INFO  computing presence per sample via k-of-n rule
-#> [09:31:02] INFO  counting present samples per feature (pop, unpaired)
-#> [09:31:02] INFO  building pairwise comparisons
-#> [09:31:04] OK    materialized; computing Fisher p-values
-#>                    - table: ph_pop_20261205_093102
-#> [09:31:05] OK    done (compute_pop, unpaired)
+#> [10:20:46] INFO  computing cohort sizes and validating binary group_cols
+#> [10:20:46] INFO  computing presence per sample via k-of-n rule
+#> [10:20:46] INFO  counting present samples per feature (pop, unpaired)
+#> [10:20:46] INFO  building pairwise comparisons
+#> [10:20:48] OK    materialized; computing Fisher p-values
+#>                    - table: ph_pop_20261205_102046
+#> [10:20:50] OK    done (compute_pop, unpaired)
 #>                    - rows : 3900
 #>                    - ranks : peptide_id
 #>                    - k_min : 1
-#> [09:31:05] OK    compute_pop - done
-#>                  -> elapsed: 4.069s
+#> [10:20:50] OK    compute_pop - done
+#>                  -> elapsed: 4.4s
 
 # One block of rows per group column
 table(pop_multi$group_col)
@@ -287,27 +287,27 @@ pop_k2 <- compute_pop(
   group_cols = "group",
   pop_k_min  = 2L
 )
-#> [09:31:05] INFO  compute_pop
-#> [09:31:05] INFO  compute_pop
+#> [10:20:50] INFO  compute_pop
+#> [10:20:50] INFO  compute_pop
 #>                    - ranks : peptide_id
 #>                    - group_cols: group
 #>                    - exist_col : exist
 #>                    - pop_k_min : 2
 #>                    - paired : FALSE
-#> [09:31:05] INFO  ranks resolved
+#> [10:20:50] INFO  ranks resolved
 #>                    - available: peptide_id
-#> [09:31:05] INFO  computing cohort sizes and validating binary group_cols
-#> [09:31:06] INFO  computing presence per sample via k-of-n rule
-#> [09:31:06] INFO  counting present samples per feature (pop, unpaired)
-#> [09:31:06] INFO  building pairwise comparisons
-#> [09:31:07] OK    materialized; computing Fisher p-values
-#>                    - table: ph_pop_20261205_093106
-#> [09:31:07] OK    done (compute_pop, unpaired)
+#> [10:20:50] INFO  computing cohort sizes and validating binary group_cols
+#> [10:20:51] INFO  computing presence per sample via k-of-n rule
+#> [10:20:51] INFO  counting present samples per feature (pop, unpaired)
+#> [10:20:51] INFO  building pairwise comparisons
+#> [10:20:52] OK    materialized; computing Fisher p-values
+#>                    - table: ph_pop_20261205_102051
+#> [10:20:52] OK    done (compute_pop, unpaired)
 #>                    - rows : 0
 #>                    - ranks :
 #>                    - k_min : 2
-#> [09:31:07] OK    compute_pop - done
-#>                  -> elapsed: 1.726s
+#> [10:20:52] OK    compute_pop - done
+#>                  -> elapsed: 1.889s
 
 # Higher k_min → fewer positives
 mean(pop_k2$n1) < mean(pop_group$n1)
@@ -334,24 +334,24 @@ pop_paired <- compute_pop(
   group_cols = "timepoint",
   paired     = "subject_id"
 )
-#> [09:31:07] INFO  compute_pop
-#> [09:31:07] INFO  compute_pop
+#> [10:20:52] INFO  compute_pop
+#> [10:20:52] INFO  compute_pop
 #>                    - ranks : peptide_id
 #>                    - group_cols: timepoint
 #>                    - exist_col : exist
 #>                    - pop_k_min : 1
 #>                    - paired : subject_id
-#> [09:31:07] INFO  ranks resolved
+#> [10:20:52] INFO  ranks resolved
 #>                    - available: peptide_id
-#> [09:31:07] INFO  computing cohort sizes and validating binary group_cols
-#> [09:31:07] INFO  computing presence per sample via k-of-n rule
-#> [09:31:07] INFO  paired design: running McNemar exact (binomial)
-#> [09:31:09] OK    done (compute_pop, paired)
+#> [10:20:52] INFO  computing cohort sizes and validating binary group_cols
+#> [10:20:53] INFO  computing presence per sample via k-of-n rule
+#> [10:20:53] INFO  paired design: running McNemar exact (binomial)
+#> [10:20:55] OK    done (compute_pop, paired)
 #>                    - rows : 1950
 #>                    - ranks : peptide_id
 #>                    - k_min : 1
-#> [09:31:09] OK    compute_pop - done
-#>                  -> elapsed: 2.101s
+#> [10:20:55] OK    compute_pop - done
+#>                  -> elapsed: 2.299s
 
 head(pop_paired)
 #>         rank        feature group_col group1 n1 N1      prop1  percent1 group2
