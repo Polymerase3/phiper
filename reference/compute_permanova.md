@@ -118,7 +118,7 @@ Pairwise post-hoc tests are always performed for `group_col` and
 appropriate subsetting and, where applicable, subject stratification.
 Stratification via `strata = subject` is a simplified approach and does
 not replace a full repeated-measures permutation design (e.g., via
-[`permute::how()`](https://rdrr.io/pkg/permute/man/how.html)),
+[`permute::how()`](https://gavinsimpson.github.io/permute/reference/how.html)),
 especially for multi-level time with missing timepoints.
 
 P-values are optionally adjusted within each contrast scope (e.g.,
@@ -140,17 +140,17 @@ dist_bc <- compute_distance(
   distance = "jaccard",
   n_threads = 2L
 )
-#> [13:24:35] INFO  building abundance matrix from `ps` using `fold_change`.
-#> [13:24:35] INFO  building pivot spec (sample_id x peptide_id).
-#> [13:24:35] INFO  Collecting long table (sample_id, peptide_id, value).
+#> [09:23:44] INFO  building abundance matrix from `ps` using `fold_change`.
+#> [09:23:44] INFO  building pivot spec (sample_id x peptide_id).
+#> [09:23:44] INFO  Collecting long table (sample_id, peptide_id, value).
 #>                  -> compute_distance
-#> [13:24:35] INFO  Pivoting to wide abundance matrix in R.
+#> [09:23:44] INFO  Pivoting to wide abundance matrix in R.
 #>                  -> compute_distance
-#> [13:24:35] INFO  abundance matrix has 43 samples and 5 features after
+#> [09:23:44] INFO  abundance matrix has 43 samples and 5 features after
 #>                  preprocessing.
-#> [13:24:35] INFO  auto normalization selected -> using relative
-#> [13:24:35] INFO  computing distance: jaccard
-#> [13:24:35] INFO  distance matrix computation complete.
+#> [09:23:44] INFO  auto normalization selected -> using relative
+#> [09:23:44] INFO  computing distance: jaccard
+#> [09:23:44] INFO  distance matrix computation complete.
 
 permanova_res <- compute_permanova(
   dist_bc,
@@ -158,16 +158,16 @@ permanova_res <- compute_permanova(
   group_col = "group",
   time_col  = "timepoint"
 )
-#> [13:24:35] INFO  preparing distance labels and metadata.
-#> Warning: [13:24:35] WARN  column `subject_id` found in `ps`, but `subject_col` is NULL;
+#> [09:23:44] INFO  preparing distance labels and metadata.
+#> Warning: [09:23:44] WARN  column `subject_id` found in `ps`, but `subject_col` is NULL;
 #>                  repeated-measures stratification is disabled.
-#> [13:24:35] INFO  building metadata from `ps`.
-#> [13:24:35] INFO  filtering samples with missing grouping variables.
-#> [13:24:35] INFO  subsetting distance matrix to complete cases.
-#> [13:24:35] INFO  preparing global permanova model.
-#> [13:24:35] INFO  running global permanova
+#> [09:23:44] INFO  building metadata from `ps`.
+#> [09:23:44] INFO  filtering samples with missing grouping variables.
+#> [09:23:44] INFO  subsetting distance matrix to complete cases.
+#> [09:23:44] INFO  preparing global permanova model.
+#> [09:23:44] INFO  running global permanova
 #>                    - model: d_resp ~ group
-#> [13:24:35] INFO  running pairwise permanova contrasts.
+#> [09:23:44] INFO  running pairwise permanova contrasts.
 #> Warning: number of items to replace is not a multiple of replacement length
 
 permanova_res2 <- compute_permanova(
@@ -177,16 +177,16 @@ permanova_res2 <- compute_permanova(
   time_col  = "timepoint",
   p_adjust  = "BH"
 )
-#> [13:24:35] INFO  preparing distance labels and metadata.
-#> Warning: [13:24:35] WARN  column `subject_id` found in `ps`, but `subject_col` is NULL;
+#> [09:23:44] INFO  preparing distance labels and metadata.
+#> Warning: [09:23:44] WARN  column `subject_id` found in `ps`, but `subject_col` is NULL;
 #>                  repeated-measures stratification is disabled.
-#> [13:24:35] INFO  building metadata from `ps`.
-#> [13:24:35] INFO  filtering samples with missing grouping variables.
-#> [13:24:35] INFO  subsetting distance matrix to complete cases.
-#> [13:24:35] INFO  preparing global permanova model.
-#> [13:24:35] INFO  running global permanova
+#> [09:23:44] INFO  building metadata from `ps`.
+#> [09:23:44] INFO  filtering samples with missing grouping variables.
+#> [09:23:44] INFO  subsetting distance matrix to complete cases.
+#> [09:23:44] INFO  preparing global permanova model.
+#> [09:23:44] INFO  running global permanova
 #>                    - model: d_resp ~ group
-#> [13:24:35] INFO  running pairwise permanova contrasts.
+#> [09:23:44] INFO  running pairwise permanova contrasts.
 #> Warning: number of items to replace is not a multiple of replacement length
 # }
 ```

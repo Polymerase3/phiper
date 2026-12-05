@@ -17,16 +17,16 @@ library(dplyr)
 
 peplib <- get_peptide_library() %>%
   collect()
-#> [13:32:01] INFO  Retrieving peptide metadata into DuckDB cache
+#> [09:30:52] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [13:32:01] INFO  Opened DuckDB connection
+#> [09:30:52] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [13:32:01] OK    Using cached peptide_meta_combined (fast path)
-#> [13:32:01] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.281s
+#> [09:30:52] OK    Using cached peptide_meta_combined (fast path)
+#> [09:30:52] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.294s
 ```
 
 ## General library information

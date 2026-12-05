@@ -721,8 +721,7 @@
   `inst/fonts/`, so `phip_use_montserrat()` works offline without a
   Google Fonts connection.
 - `phip_use_montserrat()` tries the local bundle first; falls back to
-  [`sysfonts::font_add_google()`](https://rdrr.io/pkg/sysfonts/man/font_add_google.html)
-  only when the local files are absent.
+  `sysfonts::font_add_google()` only when the local files are absent.
 - Package registers the font at load time via `.onLoad()` (showtext
   rendering remains opt-in; call `phip_use_montserrat()` explicitly to
   enable it).

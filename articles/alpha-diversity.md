@@ -40,43 +40,43 @@ Load the bundled example dataset. It contains two patient groups (`A`,
 ``` r
 
 pd <- load_example_data()
-#> [13:24:52] INFO  Constructing <phip_data> object
+#> [09:24:02] INFO  Constructing <phip_data> object
 #>                  -> create_data()
-#> [13:24:52] INFO  Fetching peptide metadata library via get_peptide_library()
+#> [09:24:02] INFO  Fetching peptide metadata library via get_peptide_library()
 #>                    - libraries: combined
-#> [13:24:52] INFO  Retrieving peptide metadata into DuckDB cache
+#> [09:24:02] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [13:24:52] INFO  Opened DuckDB connection
+#> [09:24:02] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [13:24:52] OK    Using cached peptide_meta_combined (fast path)
-#> [13:24:52] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.047s
-#> [13:24:52] OK    Peptide metadata acquired
-#> [13:24:52] INFO  Validating <phip_data>
+#> [09:24:02] OK    Using cached peptide_meta_combined (fast path)
+#> [09:24:02] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.056s
+#> [09:24:02] OK    Peptide metadata acquired
+#> [09:24:02] INFO  Validating <phip_data>
 #>                  -> validate_phip_data()
-#> [13:24:52] INFO  Checking structural requirements (shape & mandatory columns)
-#> [13:24:52] INFO  Checking outcome family availability (exist / fold_change /
+#> [09:24:02] INFO  Checking structural requirements (shape & mandatory columns)
+#> [09:24:02] INFO  Checking outcome family availability (exist / fold_change /
 #>                  raw_counts)
-#> [13:24:52] INFO  Checking collisions with reserved names
+#> [09:24:02] INFO  Checking collisions with reserved names
 #>                    - subject_id, sample_id, timepoint, peptide_id, exist,
 #>                      fold_change, counts_input, counts_hit
-#> [13:24:52] INFO  Ensuring all columns are atomic (no list-cols)
-#> [13:24:52] INFO  Checking key uniqueness
-#> [13:24:52] INFO  Validating value ranges & types for outcomes
-#> [13:24:52] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
+#> [09:24:02] INFO  Ensuring all columns are atomic (no list-cols)
+#> [09:24:02] INFO  Checking key uniqueness
+#> [09:24:02] INFO  Validating value ranges & types for outcomes
+#> [09:24:02] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
 #>                    - warn threshold: 50%
-#> [13:24:52] INFO  Checking peptide_id coverage against peptide_library
-#> [13:24:53] INFO  Checking full grid completeness (peptide * sample)
-#> [13:24:53] INFO  Counts table is not a full peptide * sample grid
+#> [09:24:02] INFO  Checking peptide_id coverage against peptide_library
+#> [09:24:03] INFO  Checking full grid completeness (peptide * sample)
+#> [09:24:03] INFO  Counts table is not a full peptide * sample grid
 #>                    - observed rows: 80000
 #>                    - expected rows: 156000
-#> [13:24:53] OK    Validating <phip_data> - done
-#>                  -> elapsed: 0.465s
-#> [13:24:53] OK    Constructing <phip_data> object - done
-#>                  -> elapsed: 0.558s
+#> [09:24:03] OK    Validating <phip_data> - done
+#>                  -> elapsed: 0.448s
+#> [09:24:03] OK    Constructing <phip_data> object - done
+#>                  -> elapsed: 0.556s
 pd
 #> ── <phip_data> ───────────────────────────────────────────────────────────────── 
 #> 
@@ -138,10 +138,10 @@ alpha_group <- compute_alpha(
   group_cols = "group",
   ranks      = "peptide_id"
 )
-#> [13:24:53] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:03] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id'
-#> [13:24:53] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.231s
+#> [09:24:03] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.263s
 ```
 
 The result is a **named list** with S3 class `"phip_alpha_diversity"`.
@@ -158,12 +158,12 @@ head(alpha_group$group)
 #> # A tibble: 6 × 8
 #>   rank       sample_id group richness shannon_diversity simpson_diversity
 #>   <chr>      <chr>     <chr>    <dbl>             <dbl>             <dbl>
-#> 1 peptide_id A_T1_10   A          210              5.35             0.995
-#> 2 peptide_id A_T1_14   A          209              5.34             0.995
-#> 3 peptide_id A_T2_16   A          304              5.72             0.997
-#> 4 peptide_id A_T1_18   A          191              5.25             0.995
-#> 5 peptide_id A_T2_18   A          309              5.73             0.997
-#> 6 peptide_id A_T1_3    A          186              5.23             0.995
+#> 1 peptide_id A_T1_11   A          183              5.21             0.995
+#> 2 peptide_id A_T1_17   A          177              5.18             0.994
+#> 3 peptide_id A_T1_2    A          185              5.22             0.995
+#> 4 peptide_id A_T2_2    A          308              5.73             0.997
+#> 5 peptide_id A_T1_20   A          202              5.31             0.995
+#> 6 peptide_id A_T1_6    A          187              5.23             0.995
 #> # ℹ 2 more variables: pielou_evenness <dbl>, berger_parker_dominance <dbl>
 ```
 
@@ -200,10 +200,10 @@ alpha_both <- compute_alpha(
   group_cols = c("group", "timepoint"),
   ranks      = "peptide_id"
 )
-#> [13:24:53] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:03] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group', 'timepoint'; ranks: 'peptide_id'
-#> [13:24:54] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.395s
+#> [09:24:04] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.314s
 names(alpha_both)
 #> [1] "group"     "timepoint"
 ```
@@ -221,10 +221,10 @@ alpha_tax <- compute_alpha(
   group_cols = "group",
   ranks      = c("peptide_id", "family", "genus")
 )
-#> [13:24:54] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:04] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id', 'family', 'genus'
-#> [13:24:54] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.525s
+#> [09:24:04] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.523s
 # Each element now has rows for all three ranks
 dplyr::count(alpha_tax$group, rank)
 #> # A tibble: 3 × 2
@@ -249,10 +249,10 @@ alpha_inter <- compute_alpha(
   ranks             = "peptide_id",
   group_interaction = TRUE
 )
-#> [13:24:55] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:04] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group', 'timepoint'; ranks: 'peptide_id'
-#> [13:24:55] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.526s
+#> [09:24:05] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.483s
 names(alpha_inter)
 #> [1] "group"             "timepoint"         "group * timepoint"
 
@@ -264,10 +264,10 @@ alpha_inter_only <- compute_alpha(
   group_interaction = TRUE,
   interaction_only  = TRUE
 )
-#> [13:24:55] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:05] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group', 'timepoint'; ranks: 'peptide_id'
-#> [13:24:55] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.208s
+#> [09:24:05] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.187s
 names(alpha_inter_only)
 #> [1] "group * timepoint"
 ```
@@ -285,10 +285,10 @@ alpha_light <- compute_alpha(
   ranks      = "peptide_id",
   metrics    = c("richness", "shannon")
 )
-#> [13:24:55] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:05] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id'
-#> [13:24:56] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.175s
+#> [09:24:05] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.173s
 names(alpha_light$group)
 #> [1] "rank"              "sample_id"         "group"            
 #> [4] "richness"          "shannon_diversity"
@@ -304,20 +304,20 @@ with other tools.
 
 alpha_ln   <- compute_alpha(pd, group_cols = "group", ranks = "peptide_id",
                              metrics = "shannon", shannon_base = "ln")
-#> [13:24:56] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:05] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id'
-#> [13:24:56] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.173s
+#> [09:24:06] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.162s
 alpha_log2 <- compute_alpha(pd, group_cols = "group", ranks = "peptide_id",
                              metrics = "shannon", shannon_base = "log2")
-#> [13:24:56] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:06] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id'
-#> [13:24:56] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.173s
+#> [09:24:06] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.163s
 
 # log2 values are ln values divided by ln(2)
 head(alpha_ln$group$shannon_diversity / log(2) - alpha_log2$group$shannon_diversity, 3)
-#> [1]  0.81521704  0.04809429 -0.04756568
+#> [1] 0 0 0
 ```
 
 ### Presence modes
@@ -344,10 +344,10 @@ alpha_bin <- compute_alpha(
   mode       = "binary",
   metrics    = "richness"
 )
-#> [13:24:56] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:06] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id'
-#> [13:24:56] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.173s
+#> [09:24:06] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.161s
 summary(alpha_bin$group$richness)
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
 #>   156.0   179.8   201.0   240.0   308.0   339.0
@@ -371,10 +371,10 @@ alpha_thr10 <- compute_alpha(
   threshold  = 10,
   metrics    = "richness"
 )
-#> [13:24:56] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:06] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id'
-#> [13:24:57] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.195s
+#> [09:24:06] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.191s
 
 # Strict threshold: fold_change > 100
 alpha_thr100 <- compute_alpha(
@@ -385,10 +385,10 @@ alpha_thr100 <- compute_alpha(
   threshold  = 100,
   metrics    = "richness"
 )
-#> [13:24:57] INFO  Computing alpha diversity (<phip_data>)
+#> [09:24:06] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id'
-#> [13:24:57] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.187s
+#> [09:24:07] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.176s
 
 # Richness drops as the threshold increases
 data.frame(
@@ -445,10 +445,10 @@ alpha_abund <- compute_alpha(
   abundance_col = "fold_change",
   metrics       = c("richness", "shannon", "simpson")
 )
-#> [13:24:57] INFO  Computing alpha diversity (data.frame)
+#> [09:24:07] INFO  Computing alpha diversity (data.frame)
 #>                  -> group_cols: 'group'; ranks: 'peptide_id'
-#> [13:24:59] OK    Computing alpha diversity (data.frame) - done
-#>                  -> elapsed: 1.85s
+#> [09:24:09] OK    Computing alpha diversity (data.frame) - done
+#>                  -> elapsed: 1.811s
 head(alpha_abund$group[, c("sample_id", "group", "richness",
                             "shannon_diversity", "simpson_diversity")])
 #> # A tibble: 6 × 5
@@ -533,10 +533,10 @@ plot_alpha(
   metric    = "richness",
   group_col = "group"
 )
-#> [13:24:59] INFO  plotting alpha diversity (precomputed)
+#> [09:24:09] INFO  plotting alpha diversity (precomputed)
 #>                  -> metric: richness
-#> [13:24:59] OK    plotting alpha diversity (precomputed) - done
-#>                  -> elapsed: 0.104s
+#> [09:24:09] OK    plotting alpha diversity (precomputed) - done
+#>                  -> elapsed: 0.094s
 ```
 
 ![](alpha-diversity_files/figure-html/plot-basic-1.png)
@@ -549,39 +549,39 @@ for (m in c("richness", "shannon_diversity", "simpson_diversity",
             "pielou_evenness", "berger_parker_dominance")) {
   print(plot_alpha(alpha_group, metric = m, group_col = "group"))
 }
-#> [13:25:00] INFO  plotting alpha diversity (precomputed)
+#> [09:24:09] INFO  plotting alpha diversity (precomputed)
 #>                  -> metric: richness
-#> [13:25:00] OK    plotting alpha diversity (precomputed) - done
+#> [09:24:10] OK    plotting alpha diversity (precomputed) - done
 #>                  -> elapsed: 0.062s
 ```
 
 ![](alpha-diversity_files/figure-html/plot-all-metrics-1.png)
 
-    #> [13:25:00] INFO  plotting alpha diversity (precomputed)
+    #> [09:24:10] INFO  plotting alpha diversity (precomputed)
     #>                  -> metric: shannon_diversity
-    #> [13:25:00] OK    plotting alpha diversity (precomputed) - done
-    #>                  -> elapsed: 0.061s
+    #> [09:24:10] OK    plotting alpha diversity (precomputed) - done
+    #>                  -> elapsed: 0.055s
 
 ![](alpha-diversity_files/figure-html/plot-all-metrics-2.png)
 
-    #> [13:25:00] INFO  plotting alpha diversity (precomputed)
+    #> [09:24:10] INFO  plotting alpha diversity (precomputed)
     #>                  -> metric: simpson_diversity
-    #> [13:25:00] OK    plotting alpha diversity (precomputed) - done
-    #>                  -> elapsed: 0.067s
+    #> [09:24:10] OK    plotting alpha diversity (precomputed) - done
+    #>                  -> elapsed: 0.06s
 
 ![](alpha-diversity_files/figure-html/plot-all-metrics-3.png)
 
-    #> [13:25:01] INFO  plotting alpha diversity (precomputed)
+    #> [09:24:10] INFO  plotting alpha diversity (precomputed)
     #>                  -> metric: pielou_evenness
-    #> [13:25:01] OK    plotting alpha diversity (precomputed) - done
-    #>                  -> elapsed: 0.061s
+    #> [09:24:10] OK    plotting alpha diversity (precomputed) - done
+    #>                  -> elapsed: 0.06s
 
 ![](alpha-diversity_files/figure-html/plot-all-metrics-4.png)
 
-    #> [13:25:01] INFO  plotting alpha diversity (precomputed)
+    #> [09:24:11] INFO  plotting alpha diversity (precomputed)
     #>                  -> metric: berger_parker_dominance
-    #> [13:25:01] OK    plotting alpha diversity (precomputed) - done
-    #>                  -> elapsed: 0.068s
+    #> [09:24:11] OK    plotting alpha diversity (precomputed) - done
+    #>                  -> elapsed: 0.055s
 
 ![](alpha-diversity_files/figure-html/plot-all-metrics-5.png)
 
@@ -608,10 +608,10 @@ plot_alpha(
   facet_by_rank = TRUE,
   ncol          = 3
 )
-#> [13:25:01] INFO  plotting alpha diversity (precomputed)
+#> [09:24:11] INFO  plotting alpha diversity (precomputed)
 #>                  -> metric: richness
-#> [13:25:01] OK    plotting alpha diversity (precomputed) - done
-#>                  -> elapsed: 0.07s
+#> [09:24:11] OK    plotting alpha diversity (precomputed) - done
+#>                  -> elapsed: 0.064s
 ```
 
 ![](alpha-diversity_files/figure-html/plot-facets-1.png)
@@ -627,10 +627,10 @@ plot_alpha(
   filter_ranks  = "peptide_id",
   facet_by_rank = FALSE
 )
-#> [13:25:02] INFO  plotting alpha diversity (precomputed)
+#> [09:24:12] INFO  plotting alpha diversity (precomputed)
 #>                  -> metric: richness
-#> [13:25:02] OK    plotting alpha diversity (precomputed) - done
-#>                  -> elapsed: 0.068s
+#> [09:24:12] OK    plotting alpha diversity (precomputed) - done
+#>                  -> elapsed: 0.075s
 ```
 
 ![](alpha-diversity_files/figure-html/plot-filter-rank-1.png)
@@ -650,10 +650,10 @@ plot_alpha(
   x_order       = c("T1", "T2"),
   x_labels      = c(T1 = "Baseline", T2 = "Follow-up")
 )
-#> [13:25:02] INFO  plotting alpha diversity (precomputed)
+#> [09:24:12] INFO  plotting alpha diversity (precomputed)
 #>                  -> metric: shannon_diversity
-#> [13:25:02] OK    plotting alpha diversity (precomputed) - done
-#>                  -> elapsed: 0.063s
+#> [09:24:12] OK    plotting alpha diversity (precomputed) - done
+#>                  -> elapsed: 0.065s
 ```
 
 ![](alpha-diversity_files/figure-html/plot-filter-order-1.png)
@@ -678,10 +678,10 @@ plot_alpha(
   point_size    = 2.5,
   point_alpha   = 0.6
 )
-#> [13:25:03] INFO  plotting alpha diversity (precomputed)
+#> [09:24:13] INFO  plotting alpha diversity (precomputed)
 #>                  -> metric: simpson_diversity
-#> [13:25:03] OK    plotting alpha diversity (precomputed) - done
-#>                  -> elapsed: 0.064s
+#> [09:24:13] OK    plotting alpha diversity (precomputed) - done
+#>                  -> elapsed: 0.066s
 ```
 
 ![](alpha-diversity_files/figure-html/plot-custom-1.png)
@@ -699,12 +699,12 @@ plot_alpha(
   group_col        = "phip_interaction",
   interaction_only = TRUE
 )
-#> [13:25:03] INFO  plotting alpha diversity (precomputed)
+#> [09:24:13] INFO  plotting alpha diversity (precomputed)
 #>                  -> metric: richness
-#> [13:25:03] INFO  selected interaction table
+#> [09:24:13] INFO  selected interaction table
 #>                    - group * timepoint
-#> [13:25:03] OK    plotting alpha diversity (precomputed) - done
-#>                  -> elapsed: 0.068s
+#> [09:24:13] OK    plotting alpha diversity (precomputed) - done
+#>                  -> elapsed: 0.064s
 ```
 
 ![](alpha-diversity_files/figure-html/plot-interaction-1.png)
@@ -994,10 +994,10 @@ plot_alpha(
   show_significance = TRUE,
   sig_p_threshold   = 0.05
 )
-#> [13:25:05] INFO  plotting alpha diversity (precomputed)
+#> [09:24:15] INFO  plotting alpha diversity (precomputed)
 #>                  -> metric: richness
-#> [13:25:05] OK    plotting alpha diversity (precomputed) - done
-#>                  -> elapsed: 0.072s
+#> [09:24:15] OK    plotting alpha diversity (precomputed) - done
+#>                  -> elapsed: 0.075s
 ```
 
 ![](alpha-diversity_files/figure-html/brackets-1.png)
@@ -1016,10 +1016,10 @@ plot_alpha(
   sig_step_increase = 0.08,
   sig_tip_length    = 0.005
 )
-#> [13:25:05] INFO  plotting alpha diversity (precomputed)
+#> [09:24:15] INFO  plotting alpha diversity (precomputed)
 #>                  -> metric: shannon_diversity
-#> [13:25:05] OK    plotting alpha diversity (precomputed) - done
-#>                  -> elapsed: 0.081s
+#> [09:24:15] OK    plotting alpha diversity (precomputed) - done
+#>                  -> elapsed: 0.074s
 ```
 
 ![](alpha-diversity_files/figure-html/brackets-tuned-1.png)
@@ -1063,13 +1063,13 @@ plot_alpha(alpha, metric = "richness", group_col = "group",
 ``` r
 
 sessionInfo()
-#> R version 4.6.1 (2026-06-24)
+#> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.5 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -1087,19 +1087,19 @@ sessionInfo()
 #> [1] phiper_0.4.23
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] sass_0.4.10        utf8_1.2.6         generics_0.1.4     tidyr_1.3.2       
-#>  [5] digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5     grid_4.6.1        
+#>  [1] sass_0.5.0         utf8_1.2.6         generics_0.1.4     tidyr_1.3.2       
+#>  [5] digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5     grid_4.6.2        
 #>  [9] RColorBrewer_1.1-3 fastmap_1.2.0      blob_1.3.0         jsonlite_2.0.0    
-#> [13] DBI_1.3.0          purrr_1.2.2        scales_1.4.0       textshaping_1.0.5 
-#> [17] jquerylib_0.1.4    duckdb_1.5.6       cli_3.6.6          rlang_1.3.0       
+#> [13] DBI_1.4.0          purrr_1.2.2        scales_1.4.0       textshaping_1.1.0 
+#> [17] jquerylib_0.1.4    duckdb_2.0.1       cli_3.6.6          rlang_1.3.0       
 #> [21] chk_0.11.0         dbplyr_2.6.0       phiperio_0.6.3     withr_3.0.3       
-#> [25] cachem_1.1.0       yaml_2.3.12        otel_0.2.0         tools_4.6.1       
-#> [29] ggsignif_0.6.4     dplyr_1.2.1        ggplot2_4.0.3      vctrs_0.7.3       
+#> [25] cachem_1.1.0       yaml_2.3.12        otel_0.3.0         tools_4.6.2       
+#> [29] ggsignif_0.6.4     dplyr_1.2.1        ggplot2_4.0.5      vctrs_0.7.3       
 #> [33] R6_2.6.1           lifecycle_1.0.5    fs_2.1.0           htmlwidgets_1.6.4 
 #> [37] ragg_1.5.2         pkgconfig_2.0.3    desc_1.4.3         pkgdown_2.2.1     
 #> [41] RcppParallel_6.2.1 pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
-#> [45] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.2  xfun_0.62         
+#> [45] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.5  xfun_0.63         
 #> [49] tibble_3.3.1       tidyselect_1.2.1   knitr_1.52         farver_2.1.2      
-#> [53] htmltools_0.5.9    labeling_0.4.3     rmarkdown_2.32     compiler_4.6.1    
-#> [57] S7_0.2.2
+#> [53] htmltools_0.5.9    labeling_0.4.3     rmarkdown_2.32     compiler_4.6.2    
+#> [57] S7_1.0.0
 ```

@@ -53,43 +53,43 @@ peptides.
 ``` r
 
 pd <- load_example_data()
-#> [13:25:09] INFO  Constructing <phip_data> object
+#> [09:24:19] INFO  Constructing <phip_data> object
 #>                  -> create_data()
-#> [13:25:09] INFO  Fetching peptide metadata library via get_peptide_library()
+#> [09:24:19] INFO  Fetching peptide metadata library via get_peptide_library()
 #>                    - libraries: combined
-#> [13:25:09] INFO  Retrieving peptide metadata into DuckDB cache
+#> [09:24:19] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [13:25:10] INFO  Opened DuckDB connection
+#> [09:24:19] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [13:25:10] OK    Using cached peptide_meta_combined (fast path)
-#> [13:25:10] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.046s
-#> [13:25:10] OK    Peptide metadata acquired
-#> [13:25:10] INFO  Validating <phip_data>
+#> [09:24:19] OK    Using cached peptide_meta_combined (fast path)
+#> [09:24:19] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.056s
+#> [09:24:19] OK    Peptide metadata acquired
+#> [09:24:19] INFO  Validating <phip_data>
 #>                  -> validate_phip_data()
-#> [13:25:10] INFO  Checking structural requirements (shape & mandatory columns)
-#> [13:25:10] INFO  Checking outcome family availability (exist / fold_change /
+#> [09:24:19] INFO  Checking structural requirements (shape & mandatory columns)
+#> [09:24:19] INFO  Checking outcome family availability (exist / fold_change /
 #>                  raw_counts)
-#> [13:25:10] INFO  Checking collisions with reserved names
+#> [09:24:19] INFO  Checking collisions with reserved names
 #>                    - subject_id, sample_id, timepoint, peptide_id, exist,
 #>                      fold_change, counts_input, counts_hit
-#> [13:25:10] INFO  Ensuring all columns are atomic (no list-cols)
-#> [13:25:10] INFO  Checking key uniqueness
-#> [13:25:10] INFO  Validating value ranges & types for outcomes
-#> [13:25:10] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
+#> [09:24:19] INFO  Ensuring all columns are atomic (no list-cols)
+#> [09:24:19] INFO  Checking key uniqueness
+#> [09:24:20] INFO  Validating value ranges & types for outcomes
+#> [09:24:20] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
 #>                    - warn threshold: 50%
-#> [13:25:10] INFO  Checking peptide_id coverage against peptide_library
-#> [13:25:10] INFO  Checking full grid completeness (peptide * sample)
-#> [13:25:10] INFO  Counts table is not a full peptide * sample grid
+#> [09:24:20] INFO  Checking peptide_id coverage against peptide_library
+#> [09:24:20] INFO  Checking full grid completeness (peptide * sample)
+#> [09:24:20] INFO  Counts table is not a full peptide * sample grid
 #>                    - observed rows: 80000
 #>                    - expected rows: 156000
-#> [13:25:10] OK    Validating <phip_data> - done
-#>                  -> elapsed: 0.433s
-#> [13:25:10] OK    Constructing <phip_data> object - done
-#>                  -> elapsed: 0.527s
+#> [09:24:20] OK    Validating <phip_data> - done
+#>                  -> elapsed: 0.45s
+#> [09:24:20] OK    Constructing <phip_data> object - done
+#>                  -> elapsed: 0.546s
 pd
 #> ── <phip_data> ───────────────────────────────────────────────────────────────── 
 #> 
@@ -149,10 +149,10 @@ meta <- pd$data_long |>
 glimpse(meta)
 #> Rows: 80
 #> Columns: 4
-#> $ sample_id  <chr> "A_T1_13", "A_T2_15", "A_T1_7", "A_T1_8", "A_T1_9", "B_T1_1…
-#> $ subject_id <chr> "A_13", "A_15", "A_7", "A_8", "A_9", "B_16", "A_1", "A_11",…
-#> $ group      <chr> "A", "A", "A", "A", "A", "B", "A", "A", "A", "A", "A", "A",…
-#> $ timepoint  <chr> "T1", "T2", "T1", "T1", "T1", "T1", "T1", "T1", "T1", "T2",…
+#> $ sample_id  <chr> "B_T2_1", "B_T1_13", "B_T2_17", "B_T1_7", "A_T1_1", "A_T1_1…
+#> $ subject_id <chr> "B_1", "B_13", "B_17", "B_7", "A_1", "A_11", "A_14", "A_17"…
+#> $ group      <chr> "B", "B", "B", "B", "A", "A", "A", "A", "A", "A", "A", "B",…
+#> $ timepoint  <chr> "T2", "T1", "T2", "T1", "T1", "T1", "T1", "T2", "T2", "T1",…
 ```
 
 ------------------------------------------------------------------------
@@ -189,16 +189,16 @@ d <- compute_distance(
   method_normalization = "hellinger",
   distance             = "bray"
 )
-#> [13:25:10] INFO  building abundance matrix from `ps` using `fold_change`.
-#> [13:25:10] INFO  building pivot spec (sample_id x peptide_id).
-#> [13:25:10] INFO  Collecting long table (sample_id, peptide_id, value).
+#> [09:24:20] INFO  building abundance matrix from `ps` using `fold_change`.
+#> [09:24:20] INFO  building pivot spec (sample_id x peptide_id).
+#> [09:24:20] INFO  Collecting long table (sample_id, peptide_id, value).
 #>                  -> compute_distance
-#> [13:25:10] INFO  Pivoting to wide abundance matrix in R.
+#> [09:24:20] INFO  Pivoting to wide abundance matrix in R.
 #>                  -> compute_distance
-#> [13:25:10] INFO  abundance matrix has 80 samples and 1950 features after
+#> [09:24:20] INFO  abundance matrix has 80 samples and 1950 features after
 #>                  preprocessing.
-#> [13:25:10] INFO  computing distance: bray
-#> [13:25:10] INFO  distance matrix computation complete.
+#> [09:24:20] INFO  computing distance: bray
+#> [09:24:20] INFO  distance matrix computation complete.
 
 class(d)                       # a standard dist object
 #> [1] "dist"
@@ -237,10 +237,10 @@ diagnostics.
 ``` r
 
 pcoa_res <- compute_pcoa(d, neg_correction = "none", n_axes = 5L)
-#> [13:25:11] INFO  performing principal coordinates analysis
-#> [13:25:11] INFO  extracting sample coordinates.
-#> [13:25:11] INFO  summarizing eigenvalues and variance explained.
-#> [13:25:11] INFO  pcoa analysis complete.
+#> [09:24:21] INFO  performing principal coordinates analysis
+#> [09:24:21] INFO  extracting sample coordinates.
+#> [09:24:21] INFO  summarizing eigenvalues and variance explained.
+#> [09:24:21] INFO  pcoa analysis complete.
 
 names(pcoa_res)           # components of the result
 #> [1] "sample_coords"     "eigenvalues"       "var_explained"    
@@ -254,7 +254,7 @@ pcoa_res$eigen_diagnostics
 #> # A tibble: 1 × 6
 #>   sum_negative sum_positive ratio_negative_positive min_eigenvalue n_negative
 #>          <dbl>        <dbl>                   <dbl>          <dbl>      <int>
-#> 1            0         21.3                       0       1.45e-16          0
+#> 1            0         21.3                       0       3.63e-16          0
 #> # ℹ 1 more variable: frac_negative <dbl>
 ```
 
@@ -357,7 +357,7 @@ plot_pcoa(
   pcoa_res,
   group_col = "group"
 )
-#> [13:25:12] INFO  Plotting PCoA: n=80 | group_col=group | time_col=<none> |
+#> [09:24:21] INFO  Plotting PCoA: n=80 | group_col=group | time_col=<none> |
 #>                  centroid_by=group
 #>                  -> plot_pcoa
 ```
@@ -376,7 +376,7 @@ plot_pcoa(
   group_col = "group",
   time_col  = "timepoint"
 )
-#> [13:25:12] INFO  Plotting PCoA: n=80 | group_col=group | time_col=timepoint |
+#> [09:24:22] INFO  Plotting PCoA: n=80 | group_col=group | time_col=timepoint |
 #>                  centroid_by=group_time
 #>                  -> plot_pcoa
 ```
@@ -399,7 +399,7 @@ plot_pcoa(
   centroid_by       = "group_time",
   connect_centroids = "group"
 )
-#> [13:25:13] INFO  Plotting PCoA: n=80 | group_col=group | time_col=timepoint |
+#> [09:24:22] INFO  Plotting PCoA: n=80 | group_col=group | time_col=timepoint |
 #>                  centroid_by=group_time
 #>                  -> plot_pcoa
 ```
@@ -421,7 +421,7 @@ plot_pcoa(
   show_centroids = FALSE,
   ellipse_by     = c("group", "group_time")
 )
-#> [13:25:13] INFO  Plotting PCoA: n=80 | group_col=group | time_col=timepoint |
+#> [09:24:23] INFO  Plotting PCoA: n=80 | group_col=group | time_col=timepoint |
 #>                  centroid_by=group_time
 #>                  -> plot_pcoa
 ```
@@ -437,7 +437,7 @@ plot_pcoa(
   axes      = c(2, 3),
   group_col = "group"
 )
-#> [13:25:14] INFO  Plotting PCoA: n=80 | group_col=group | time_col=<none> |
+#> [09:24:23] INFO  Plotting PCoA: n=80 | group_col=group | time_col=<none> |
 #>                  centroid_by=group
 #>                  -> plot_pcoa
 ```
@@ -464,13 +464,13 @@ cap_res <- compute_capscale(
   formula      = ~ group + timepoint,
   permutations = 99L
 )
-#> [13:25:14] INFO  building metadata from `ps$data_long`.
-#> [13:25:14] INFO  fitting constrained ordination (cap/db-rda)
+#> [09:24:24] INFO  building metadata from `ps$data_long`.
+#> [09:24:24] INFO  fitting constrained ordination (cap/db-rda)
 #>                    - formula: ~group + timepoint
-#> [13:25:15] INFO  extracting constrained sample scores.
-#> [13:25:15] INFO  computing variance partitioning and permutation tests.
-#> [13:25:15] INFO  computing feature associations: weighted_average.
-#> [13:25:15] INFO  cap analysis complete.
+#> [09:24:25] INFO  extracting constrained sample scores.
+#> [09:24:25] INFO  computing variance partitioning and permutation tests.
+#> [09:24:25] INFO  computing feature associations: weighted_average.
+#> [09:24:25] INFO  cap analysis complete.
 
 cap_res$variance_partition
 #> # A tibble: 3 × 3
@@ -523,7 +523,7 @@ plot_cap(
   connect_centroids = "group",
   ellipse_by        = "group"
 )
-#> [13:25:15] INFO  CAP plot: n=80 samples | groups=2 | times=0
+#> [09:24:25] INFO  CAP plot: n=80 samples | groups=2 | times=0
 #>                  -> plot_cap
 ```
 
@@ -555,15 +555,15 @@ perm_res <- compute_permanova(
   permutations = 99L,
   p_adjust     = "BH"
 )
-#> [13:25:16] INFO  preparing distance labels and metadata.
-#> [13:25:16] INFO  building metadata from `ps`.
-#> [13:25:16] INFO  filtering samples with missing grouping variables.
-#> [13:25:16] INFO  subsetting distance matrix to complete cases.
-#> [13:25:16] INFO  preparing global permanova model.
-#> [13:25:16] INFO  running global permanova
+#> [09:24:25] INFO  preparing distance labels and metadata.
+#> [09:24:25] INFO  building metadata from `ps`.
+#> [09:24:25] INFO  filtering samples with missing grouping variables.
+#> [09:24:25] INFO  subsetting distance matrix to complete cases.
+#> [09:24:25] INFO  preparing global permanova model.
+#> [09:24:25] INFO  running global permanova
 #>                    - model: d_resp ~ group + timepoint + group * timepoint
 #>                    - permutations stratified by subject
-#> [13:25:16] INFO  running pairwise permanova contrasts.
+#> [09:24:26] INFO  running pairwise permanova contrasts.
 
 perm_res
 #> # A tibble: 5 × 8
@@ -591,7 +591,7 @@ pairwise p-values are adjusted independently.
 > appear at multiple timepoints, permutations for time contrasts are
 > stratified by subject. This is a simplified approximation; complex
 > longitudinal designs may require custom permutation schemes via
-> [`permute::how()`](https://rdrr.io/pkg/permute/man/how.html).
+> [`permute::how()`](https://gavinsimpson.github.io/permute/reference/how.html).
 
 ------------------------------------------------------------------------
 
@@ -616,11 +616,11 @@ disp_res <- compute_dispersion(
   permutations = 99L,
   p_adjust     = "BH"
 )
-#> [13:25:16] INFO  preparing distance labels and metadata.
-#> [13:25:16] INFO  building metadata from `ps`.
-#> [13:25:16] INFO  filtering samples with missing grouping variables.
-#> [13:25:16] INFO  computing global dispersion tests.
-#> [13:25:16] INFO  running pairwise dispersion contrasts.
+#> [09:24:26] INFO  preparing distance labels and metadata.
+#> [09:24:26] INFO  building metadata from `ps`.
+#> [09:24:26] INFO  filtering samples with missing grouping variables.
+#> [09:24:26] INFO  computing global dispersion tests.
+#> [09:24:26] INFO  running pairwise dispersion contrasts.
 
 disp_res$tests        # permutation test results per scope
 #> # A tibble: 5 × 6
@@ -666,7 +666,7 @@ plot_dispersion(
   scope    = "group",
   contrast = "<global>"
 )
-#> [13:25:16] INFO  Plotting dispersion for scope = 'group', contrast = '<global>'
+#> [09:24:26] INFO  Plotting dispersion for scope = 'group', contrast = '<global>'
 #>                  (n = 80).
 #>                  -> plot_dispersion
 ```
@@ -682,7 +682,7 @@ plot_dispersion(
   scope    = "time",
   contrast = "<global>"
 )
-#> [13:25:17] INFO  Plotting dispersion for scope = 'time', contrast = '<global>'
+#> [09:24:27] INFO  Plotting dispersion for scope = 'time', contrast = '<global>'
 #>                  (n = 80).
 #>                  -> plot_dispersion
 ```
@@ -701,7 +701,7 @@ plot_dispersion(
   show_box    = TRUE,
   show_points = TRUE
 )
-#> [13:25:17] INFO  Plotting dispersion for scope = 'group', contrast = '<global>'
+#> [09:24:27] INFO  Plotting dispersion for scope = 'group', contrast = '<global>'
 #>                  (n = 80).
 #>                  -> plot_dispersion
 ```
@@ -727,10 +727,10 @@ tsne_res <- compute_tsne(
   meta_cols  = c("group", "timepoint"),
   seed       = 42L
 )
-#> [13:25:18] INFO  Running t-SNE with dims = 3, perplexity = 15 on 80 samples
+#> [09:24:28] INFO  Running t-SNE with dims = 3, perplexity = 15 on 80 samples
 #>                  (distance input).
-#> [13:25:18] INFO  Attaching metadata columns to t-SNE result: group, timepoint
-#> [13:25:18] INFO  t-SNE embedding computation finished.
+#> [09:24:28] INFO  Attaching metadata columns to t-SNE result: group, timepoint
+#> [09:24:28] INFO  t-SNE embedding computation finished.
 
 head(tsne_res)
 #> # A tibble: 6 × 6
@@ -771,7 +771,7 @@ attr(tsne_res, "tsne_params")
 ``` r
 
 plot_tsne(tsne_res, view = "2d", colour = "group")
-#> [13:25:18] INFO  Creating 2D t-SNE plot (ggplot2).
+#> [09:24:28] INFO  Creating 2D t-SNE plot (ggplot2).
 #>                  -> plot_tsne
 ```
 
@@ -780,7 +780,7 @@ plot_tsne(tsne_res, view = "2d", colour = "group")
 ``` r
 
 plot_tsne(tsne_res, view = "2d", colour = "timepoint")
-#> [13:25:18] INFO  Creating 2D t-SNE plot (ggplot2).
+#> [09:24:28] INFO  Creating 2D t-SNE plot (ggplot2).
 #>                  -> plot_tsne
 ```
 
@@ -858,13 +858,13 @@ plot_tsne(tsne_res, view = "3d", colour = "group")
 ``` r
 
 sessionInfo()
-#> R version 4.6.1 (2026-06-24)
+#> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.5 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -882,21 +882,21 @@ sessionInfo()
 #> [1] dplyr_1.2.1   phiper_0.4.23
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] sass_0.4.10        utf8_1.2.6         generics_0.1.4     tidyr_1.3.2       
-#>  [5] lattice_0.22-9     digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5    
-#>  [9] grid_4.6.1         RColorBrewer_1.1-3 fastmap_1.2.0      blob_1.3.0        
-#> [13] Matrix_1.7-5       jsonlite_2.0.0     DBI_1.3.0          mgcv_1.9-4        
-#> [17] purrr_1.2.2        scales_1.4.0       permute_0.9-10     textshaping_1.0.5 
-#> [21] jquerylib_0.1.4    duckdb_1.5.6       cli_3.6.6          rlang_1.3.0       
-#> [25] chk_0.11.0         dbplyr_2.6.0       phiperio_0.6.3     splines_4.6.1     
-#> [29] withr_3.0.3        cachem_1.1.0       yaml_2.3.12        vegan_2.7-6       
-#> [33] otel_0.2.0         Rtsne_0.17         parallel_4.6.1     tools_4.6.1       
-#> [37] ggplot2_4.0.3      vctrs_0.7.3        R6_2.6.1           lifecycle_1.0.5   
-#> [41] fs_2.1.0           htmlwidgets_1.6.4  MASS_7.3-65        cluster_2.1.8.2   
+#>  [1] sass_0.5.0         utf8_1.2.6         generics_0.1.4     tidyr_1.3.2       
+#>  [5] lattice_0.23-1     digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5    
+#>  [9] grid_4.6.2         RColorBrewer_1.1-3 fastmap_1.2.0      blob_1.3.0        
+#> [13] Matrix_1.7-6       jsonlite_2.0.0     DBI_1.4.0          mgcv_1.9-4        
+#> [17] purrr_1.2.2        scales_1.4.0       permute_0.10-1     textshaping_1.1.0 
+#> [21] jquerylib_0.1.4    duckdb_2.0.1       cli_3.6.6          rlang_1.3.0       
+#> [25] chk_0.11.0         dbplyr_2.6.0       phiperio_0.6.3     splines_4.6.2     
+#> [29] withr_3.0.3        cachem_1.1.0       yaml_2.3.12        vegan_2.7-8       
+#> [33] otel_0.3.0         Rtsne_0.17         parallel_4.6.2     tools_4.6.2       
+#> [37] ggplot2_4.0.5      vctrs_0.7.3        R6_2.6.1           lifecycle_1.0.5   
+#> [41] fs_2.1.0           htmlwidgets_1.6.4  MASS_7.3-66        cluster_2.1.8.3   
 #> [45] ragg_1.5.2         pkgconfig_2.0.3    desc_1.4.3         pkgdown_2.2.1     
 #> [49] RcppParallel_6.2.1 pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
-#> [53] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.2  xfun_0.62         
+#> [53] glue_1.8.1         Rcpp_1.1.2         systemfonts_1.3.5  xfun_0.63         
 #> [57] tibble_3.3.1       tidyselect_1.2.1   knitr_1.52         farver_2.1.2      
-#> [61] nlme_3.1-169       htmltools_0.5.9    labeling_0.4.3     parallelDist_0.2.7
-#> [65] rmarkdown_2.32     compiler_4.6.1     S7_0.2.2
+#> [61] nlme_3.1-171       htmltools_0.5.9    labeling_0.4.3     parallelDist_0.2.7
+#> [65] rmarkdown_2.32     compiler_4.6.2     S7_1.0.0
 ```
