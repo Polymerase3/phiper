@@ -40,7 +40,9 @@ in \code{prev_tbl}, pair by pair in the order of its rows.}
 \code{protein_seq_id}, \code{pos}, \code{aa_seq}, \code{len_seq} and
 \code{taxon_with_protein_unique_annotation}. If \code{NULL}, the phiperio
 peptide libraries the peptide IDs belong to are detected from their
-prefixes and fetched with \code{get_peptide_library()}.}
+prefixes and fetched with \code{get_peptide_library()}. The human proteome
+and ICAM libraries served by phiperio have no \code{aa_seq}: for their
+peptides, pass a \code{peplib} that has it.}
 
 \item{show_overlap}{Logical; shade the longest run of overlapping hit
 peptides per protein, group pair and direction (see Details). Default
