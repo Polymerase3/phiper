@@ -25,7 +25,7 @@ compute_delta() can be added to the panel titles."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phiper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,7 +139,9 @@ in <code>prev_tbl</code>, pair by pair in the order of its rows.</p></dd>
 <code>protein_seq_id</code>, <code>pos</code>, <code>aa_seq</code>, <code>len_seq</code> and
 <code>taxon_with_protein_unique_annotation</code>. If <code>NULL</code>, the phiperio
 peptide libraries the peptide IDs belong to are detected from their
-prefixes and fetched with <code>get_peptide_library()</code>.</p></dd>
+prefixes and fetched with <code>get_peptide_library()</code>. The human proteome
+and ICAM libraries served by phiperio have no <code>aa_seq</code>: for their
+peptides, pass a <code>peplib</code> that has it.</p></dd>
 
 
 <dt id="arg-show-overlap">show_overlap<a class="anchor" aria-label="anchor" href="#arg-show-overlap"></a></dt>

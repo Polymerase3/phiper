@@ -131,16 +131,16 @@ d <- compute_distance(
   distance = "bray",
   n_threads = 2L
 )
-#> [10:12:49] INFO  building abundance matrix from `ps` using `fold_change`.
-#> [10:12:49] INFO  building pivot spec (sample_id x peptide_id).
-#> [10:12:49] INFO  Collecting long table (sample_id, peptide_id, value).
+#> [11:49:28] INFO  building abundance matrix from `ps` using `fold_change`.
+#> [11:49:28] INFO  building pivot spec (sample_id x peptide_id).
+#> [11:49:28] INFO  Collecting long table (sample_id, peptide_id, value).
 #>                  -> compute_distance
-#> [10:12:49] INFO  Pivoting to wide abundance matrix in R.
+#> [11:49:28] INFO  Pivoting to wide abundance matrix in R.
 #>                  -> compute_distance
-#> [10:12:49] INFO  abundance matrix has 43 samples and 5 features after
+#> [11:49:28] INFO  abundance matrix has 43 samples and 5 features after
 #>                  preprocessing.
-#> [10:12:49] INFO  computing distance: bray
-#> [10:12:49] INFO  distance matrix computation complete.
+#> [11:49:28] INFO  computing distance: bray
+#> [11:49:28] INFO  distance matrix computation complete.
 
 # Compute t-SNE embeddings
 tsne_res <- compute_tsne(
@@ -151,12 +151,12 @@ tsne_res <- compute_tsne(
   meta_cols = c("subject_id", "timepoint"),
   seed = 42
 )
-#> Warning: [10:12:49] WARN  Perplexity (15) is high for n = 43; reducing to 14.
-#> [10:12:49] INFO  Running t-SNE with dims = 3, perplexity = 14 on 43 samples
+#> Warning: [11:49:28] WARN  Perplexity (15) is high for n = 43; reducing to 14.
+#> [11:49:28] INFO  Running t-SNE with dims = 3, perplexity = 14 on 43 samples
 #>                  (distance input).
-#> [10:12:49] INFO  Attaching metadata columns to t-SNE result: subject_id,
+#> [11:49:28] INFO  Attaching metadata columns to t-SNE result: subject_id,
 #>                  timepoint
-#> [10:12:49] INFO  t-SNE embedding computation finished.
+#> [11:49:28] INFO  t-SNE embedding computation finished.
 
 # View results
 head(tsne_res)

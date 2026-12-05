@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phiper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,6 +67,15 @@
       <small>Source: <a href="https://github.com/Polymerase3/phiper/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.24" id="phiper-0424-2026-12-05">phiper 0.4.24 (2026-12-05)<a class="anchor" aria-label="anchor" href="#phiper-0424-2026-12-05"></a></h2>
+<div class="section level3">
+<h3 id="peptide-libraries-0-4-24">Peptide libraries<a class="anchor" aria-label="anchor" href="#peptide-libraries-0-4-24"></a></h3>
+<ul><li>The human proteome and ICAM libraries in <code>library-metadata/</code> (<code>human_proteome_library_*.rds</code>, <code>icam_library_*.rds</code>) no longer carry the peptide sequence <code>aa_seq</code>, in every version of the files in the git history. phiperio needs the matching checksums to serve them.</li>
+<li>
+<code><a href="../reference/profile_plot.html">profile_plot()</a></code> draws each peptide over <code>nchar(aa_seq)</code> residues, so for human proteome and ICAM peptides it now needs a <code>peplib</code> with <code>aa_seq</code>. It stops when a peptide of the requested proteins has no <code>aa_seq</code>, instead of drawing that peptide to the end of the protein, which happened when the combined library was stacked with one of these two.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.23" id="phiper-0423-2026-10-19">phiper 0.4.23 (2026-10-19)<a class="anchor" aria-label="anchor" href="#phiper-0423-2026-10-19"></a></h2>
 <div class="section level3">

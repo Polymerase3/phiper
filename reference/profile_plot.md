@@ -59,7 +59,9 @@ profile_plot(
   `pos`, `aa_seq`, `len_seq` and `taxon_with_protein_unique_annotation`.
   If `NULL`, the phiperio peptide libraries the peptide IDs belong to
   are detected from their prefixes and fetched with
-  `get_peptide_library()`.
+  `get_peptide_library()`. The human proteome and ICAM libraries served
+  by phiperio have no `aa_seq`: for their peptides, pass a `peplib` that
+  has it.
 
 - show_overlap:
 

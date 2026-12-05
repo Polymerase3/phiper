@@ -17,21 +17,22 @@ library(dplyr)
 
 peplib <- get_peptide_library("icam") %>%
   collect()
-#> [10:20:24] INFO  Retrieving peptide metadata into DuckDB cache
+#> [11:56:14] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = icam, force_refresh = FALSE)
-#> [10:20:24] INFO  Opened DuckDB connection
+#> [11:56:14] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_icam
-#> [10:20:24] INFO  Starting download
+#> [11:56:14] INFO  Starting download
 #>                    - dest:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/icam_library_09.10.26.rds
-#> [10:20:24] OK    Download succeeded (method = <getOption()>)
-#> [10:20:27] OK    Download complete and loaded into R
-#> [10:20:31] INFO  Importing sanitized metadata into DuckDB cache...
-#> [10:20:33] OK    peptide_meta_icam table created in DuckDB cache
-#> [10:20:33] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 9.286s
+#> [11:56:15] OK    Download succeeded (method = <getOption()>)
+#> [11:56:15] OK    Checksum verified (SHA-256 match)
+#> [11:56:18] OK    Download complete and loaded into R
+#> [11:56:22] INFO  Importing sanitized metadata into DuckDB cache...
+#> [11:56:23] OK    peptide_meta_icam table created in DuckDB cache
+#> [11:56:23] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 9.242s
 ```
 
 All columns beginning with `is_` are binary dummy variables: `1`
@@ -46,7 +47,7 @@ information.
 | Column | Description |
 |----|----|
 | `peptide_id` | Unique peptide identifier in the ICAM library. Final IDs use the format `icam_<number>`. |
-| `aa_seq` | Amino-acid sequence of the encoded peptide/oligo. |
+| `aa_seq` | Amino-acid sequence of the encoded peptide/oligo. Not included in the library served by `phiperio`. |
 | `pos` | 0-based start position of the selected peptide mapping within the full original source-protein sequence. When multiple valid mappings existed, the first retained position is used in the final table. |
 | `len_seq` | Length, in amino acids, of the full original source-protein sequence. |
 | `full_aa_seq` | Full amino-acid sequence of the original source protein. Not included in the library served by `phiperio` because of large file size. |

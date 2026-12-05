@@ -15,22 +15,23 @@ library(dplyr)
 
 peplib <- get_peptide_library("human_proteome") %>%
   collect()
-#> [10:20:08] INFO  Retrieving peptide metadata into DuckDB cache
+#> [11:56:00] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = human_proteome, force_refresh
 #>                     = FALSE)
-#> [10:20:08] INFO  Opened DuckDB connection
+#> [11:56:00] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_human_proteome
-#> [10:20:09] INFO  Starting download
+#> [11:56:00] INFO  Starting download
 #>                    - dest:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/human_proteome_library_09.10.26.rds
-#> [10:20:09] OK    Download succeeded (method = <getOption()>)
-#> [10:20:13] OK    Download complete and loaded into R
-#> [10:20:18] INFO  Importing sanitized metadata into DuckDB cache...
-#> [10:20:19] OK    peptide_meta_human_proteome table created in DuckDB cache
-#> [10:20:20] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 11.23s
+#> [11:56:00] OK    Download succeeded (method = <getOption()>)
+#> [11:56:01] OK    Checksum verified (SHA-256 match)
+#> [11:56:04] OK    Download complete and loaded into R
+#> [11:56:09] INFO  Importing sanitized metadata into DuckDB cache...
+#> [11:56:10] OK    peptide_meta_human_proteome table created in DuckDB cache
+#> [11:56:10] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 10.76s
 ```
 
 All columns beginning with `is_` are logical flags: `TRUE` indicates
@@ -45,7 +46,7 @@ information.
 | Column | Description |
 |----|----|
 | `peptide_id` | Unique peptide identifier in the human proteome library. Final IDs use the format `humanProteome_<number>`. |
-| `aa_seq` | Amino-acid sequence of the encoded peptide/oligo. |
+| `aa_seq` | Amino-acid sequence of the encoded peptide/oligo. Not included in the library served by `phiperio`. |
 | `barcode_0` | Nucleotide barcode sequence of 100 nt length. Used to identify the enriched peptide after sequencing. |
 | `pos` | 0-based start position of the selected peptide mapping within the full original source-protein sequence. When multiple valid mappings existed, the first retained position is used in the final table. |
 | `origin` | Original source protein and position of the peptide in the original protein. |

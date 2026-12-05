@@ -1,5 +1,20 @@
 # Changelog
 
+## phiper 0.4.24 (2026-12-05)
+
+### Peptide libraries
+
+- The human proteome and ICAM libraries in `library-metadata/`
+  (`human_proteome_library_*.rds`, `icam_library_*.rds`) no longer carry
+  the peptide sequence `aa_seq`, in every version of the files in the
+  git history. phiperio needs the matching checksums to serve them.
+- [`profile_plot()`](https://polymerase3.github.io/phiper/reference/profile_plot.md)
+  draws each peptide over `nchar(aa_seq)` residues, so for human
+  proteome and ICAM peptides it now needs a `peplib` with `aa_seq`. It
+  stops when a peptide of the requested proteins has no `aa_seq`,
+  instead of drawing that peptide to the end of the protein, which
+  happened when the combined library was stacked with one of these two.
+
 ## phiper 0.4.23 (2026-10-19)
 
 ### Bug fixes
