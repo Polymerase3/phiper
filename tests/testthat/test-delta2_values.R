@@ -362,6 +362,25 @@ test_that("value_col must hold one non-negative value per sample and peptide", {
   expect_error(run(dup), "one value per sample and peptide")
 })
 
+test_that("a given value_type must fit the values", {
+  samples <- .dv_samples()
+  samples <- samples[samples$timepoint != "T3", ]
+  df <- .dv_long(samples, .dv_values(nrow(samples), 3, seed = 2))
+  run <- function(d, value_type) {
+    compute_delta2(d,
+      rank_cols = "peptide_id", group_cols = "group", value_col = "p_hit",
+      value_type = value_type, B_permutations = 100L
+    )
+  }
+  expect_error(run(df, "binary"), "does not fit p_hit")
+  df40 <- df
+  df40$p_hit <- 40 * df40$p_hit
+  expect_error(run(df40, "probability"), "does not fit p_hit")
+  expect_error(run(df, "counts"), "should be one of")
+  # probabilities may be tested as counts
+  expect_identical(run(df, "count")$meta$value_type, "count")
+})
+
 # --- counts: robust (HC) score ------------------------------------------------
 
 # skewed counts (CPM-like), every peptide nonzero somewhere
@@ -482,6 +501,69 @@ test_that("compute_delta2() tests counts with the robust group score", {
     run("cnt", weight_mode = "se_invvar", rho_by_stratum = TRUE),
     "ignored: weight_mode"
   )
+})
+
+test_that("value_type = \"neglogp\" tests neglogp as counts are tested", {
+  samples <- .dv_samples()
+  samples <- samples[samples$timepoint != "T3", ]
+  df <- .dv_long(samples, .dv_values(nrow(samples), 8, seed = 14))
+  df$neglogp <- 2 + 40 * df$p_hit
+  df$neglogp[df$p_hit == 0] <- 0
+  run <- function(...) {
+    set.seed(3)
+    compute_delta2(df,
+      rank_cols = "peptide_id", group_cols = "group", value_col = "neglogp",
+      time_col = "timepoint", B_permutations = 200L, ...
+    )
+  }
+  # "auto" never reads neglogp from the values: they are counts
+  res_c <- run()
+  expect_identical(res_c$meta$value_type, "count")
+  res_n <- run(value_type = "neglogp")
+  expect_identical(res_n$meta$value_type, "neglogp")
+  for (tb in c("terms", "pairwise", "peptides")) {
+    expect_identical(res_n[[tb]], res_c[[tb]])
+  }
+  expect_identical(
+    .ph_delta2_count_label(.ph_delta2_prev_tbl(res_n)), "mean neglogp"
+  )
+  expect_warning(
+    run(value_type = "neglogp", strat_bins = c(0.1, 0.5)),
+    "neglogp values: equal peptide weights"
+  )
+})
+
+test_that("an infinite neglogp becomes the largest finite one of its sample", {
+  samples <- .dv_samples()
+  df <- .dv_long(samples, .dv_values(nrow(samples), 8, seed = 14))
+  df$neglogp <- 2 + 40 * df$p_hit
+  df$neglogp[df$p_hit == 0] <- 0
+  prep <- function(d, value_type = "neglogp") {
+    .ph_delta2_prepare(d,
+      group_cols = "group", value_col = "neglogp", value_type = value_type,
+      time_col = "timepoint"
+    )
+  }
+  nz <- df$neglogp > 0
+  n_nz <- table(df$sample_id[nz])
+  id1 <- names(n_nz)[n_nz >= 3][1]
+  s1 <- df$sample_id == id1
+  s2 <- df$sample_id == setdiff(names(n_nz), id1)[1]
+  # two values of s1, and every nonzero value of s2 (no finite one left)
+  i1 <- which(s1 & nz)[1:2]
+  i2 <- which(s2 & nz)
+  want <- df
+  want$neglogp[i1] <- max(df$neglogp[s1 & nz][-(1:2)])
+  want$neglogp[i2] <- max(df$neglogp[-c(i1, i2)])
+  got <- df
+  got$neglogp[c(i1, i2)] <- Inf
+  expect_output(
+    p_got <- prep(got),
+    sprintf("%d infinite values in 2 samples", length(i1) + length(i2))
+  )
+  expect_identical(p_got$values, prep(want)$values)
+  # other types keep the error
+  expect_error(prep(got, "count"), "finite")
 })
 
 test_that("the prevalence plotters draw counts on log axes", {

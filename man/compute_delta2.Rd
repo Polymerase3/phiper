@@ -10,6 +10,7 @@ compute_delta2(
   rank_cols,
   group_cols,
   value_col = "exist",
+  value_type = c("auto", "binary", "probability", "count", "neglogp"),
   subject_col = "subject_id",
   sample_col = "sample_id",
   time_col = NULL,
@@ -54,7 +55,12 @@ as in \code{\link[=compute_delta]{compute_delta()}}.}
 is tested separately.}
 
 \item{value_col}{Name of the value column: 0/1 presence, probabilities
-in [0, 1] or non-negative counts (see Details). Default \code{"exist"}.}
+in [0, 1], non-negative counts or neglogp (see Details). Default
+\code{"exist"}.}
+
+\item{value_type}{\code{"auto"} (read from the values, see Details),
+\code{"binary"}, \code{"probability"}, \code{"count"} or \code{"neglogp"}. \code{"binary"} needs
+every nonzero value to be 1 and \code{"probability"} all values in [0, 1].}
 
 \item{subject_col, sample_col}{Names of the subject and sample ID columns.}
 
@@ -152,7 +158,7 @@ probabilities or counts the same means of the values),
 \code{max_delta_adj}; time levels as \code{prevalence}) and \code{n} (subjects or
 samples at the level). Peptides are those of the strata tested.
 \item \code{meta}: the call, \code{value_col}, \code{value_type} (\code{"binary"},
-\code{"probability"} or \code{"count"}),
+\code{"probability"}, \code{"count"} or \code{"neglogp"}),
 \code{B_permutations}, \code{standardize}, and per \code{group_col}
 the design, the
 propensity and time-propensity diagnostics, the dropout diagnostics, the
@@ -169,9 +175,11 @@ the number of samples per subject does not act as a hidden covariate.
 }
 \details{
 \strong{Values.} \code{value_col} holds 0/1 presence, the probability that a
-peptide is a hit in a sample, or counts (e.g. CPM from \code{\link[=add_cpm]{add_cpm()}}); the
-type is read from the values (every nonzero value 1: presence; all in
-\eqn{(0, 1]}: probabilities; any above 1: counts). With
+peptide is a hit in a sample, counts (e.g. CPM from \code{\link[=add_cpm]{add_cpm()}}) or
+enrichment scores \eqn{-\log_{10} p} (\code{neglogp}). \code{value_type = "auto"}
+reads the type from the values (every nonzero value 1: presence; all in
+\eqn{(0, 1]}: probabilities; any above 1: counts); \code{neglogp} is never
+read from the values and needs \code{value_type = "neglogp"}. With
 probabilities every quantity below takes the probability in place of the
 0/1 value: a subject's positivity is the mean probability over its samples,
 the pooled prevalence (strata, \code{se_invvar} weights) is the mean
@@ -190,6 +198,16 @@ permutation variance; the p-values stay permutation p-values. The time and
 interaction terms already use per-subject and per-group variances and are
 unchanged. Peptides are pooled with equal weights and without prevalence
 strata (\code{weight_mode = "equal"}, \code{strat_bins = 0}, \code{rho_by_stratum = FALSE}, with a warning when other values were given).
+
+With \code{value_type = "neglogp"} the values are \eqn{-\log_{10}} enrichment
+p-values, e.g. \code{neglogp} of the ZIGP normalisation, and are tested as
+counts are: means of neglogp, the same studentised group term and pairs,
+and the same pooling. A peptide missing from a sample (e.g. below the
+cut-off of a file that lists only peptides with neglogp of at least 2)
+counts as 0. An infinite neglogp (p = 0 under the fitted null, e.g. where
+its parameters leave no mass in the tail) is set to the largest finite
+neglogp of its sample (of the data if the sample has none), with a
+message.
 
 \strong{Per-peptide statistic.} Each term is a score statistic standardised by
 its exact permutation moments:

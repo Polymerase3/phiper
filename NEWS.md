@@ -1,3 +1,20 @@
+# phiper 0.8.0 (2026-12-07)
+
+## New features
+
+- `compute_delta2()` gains `value_type`: `"auto"` (default) reads the type
+  from the values as before; `"binary"`, `"probability"`, `"count"` and
+  `"neglogp"` set it. `"neglogp"` takes -log10 enrichment p-values (e.g.
+  `neglogp` of the ZIGP normalisation) and tests them as counts are tested:
+  means, the group term and the pairs studentised per level, equal peptide
+  weights and no prevalence strata; it is never read from the values. An
+  infinite neglogp becomes the largest finite neglogp of its sample. A
+  given `"binary"` or `"probability"` that does not fit the values is an
+  error. Results without `value_type` are unchanged.
+- `deltaplot()`, `deltaplot_interactive()`, `ecdf_plot()` and
+  `ecdf_plot_interactive()` show a neglogp `delta2_result` as they show
+  counts: mean neglogp on log axes.
+
 # phiper 0.7.0 (2026-12-07)
 
 ## New features

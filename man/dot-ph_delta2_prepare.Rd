@@ -8,6 +8,7 @@
   x,
   group_cols,
   value_col = "exist",
+  value_type = "auto",
   time_col = NULL,
   subject_col = "subject_id",
   sample_col = "sample_id",
@@ -22,7 +23,10 @@ if given, \code{time_col}.}
 \item{group_cols}{Character vector of grouping columns.}
 
 \item{value_col}{Name of the value column: 0/1 presence, probabilities in
-[0, 1] or non-negative counts. Default \code{"exist"}.}
+[0, 1], non-negative counts or neglogp. Default \code{"exist"}.}
+
+\item{value_type}{\code{"auto"} (read from the values), \code{"binary"},
+\code{"probability"}, \code{"count"} or \code{"neglogp"}; see \code{\link[=compute_delta2]{compute_delta2()}}.}
 
 \item{time_col}{Optional name of the timepoint column. If \code{NULL}, every
 sample gets the single timepoint level 1.}
@@ -55,9 +59,10 @@ bitset columns.
 \item \code{bitset_raw}, \code{bitset_m}, \code{bitset_words}: packed 64-bit bitset of the
 nonzero values, \code{bitset_m} peptide columns with \code{bitset_words} words
 each, as returned by \code{build_bitset_unpaired()}.
-\item \code{value_type}: \code{"binary"} (every nonzero value is 1), \code{"probability"}
-(all in \eqn{(0, 1]}) or \code{"count"} (any above 1).
-\item \code{values}, \code{value_offsets}: for probabilities and counts, the values of
+\item \code{value_type}: the type given, or with \code{"auto"} the type read from the
+values: \code{"binary"} (every nonzero value is 1), \code{"probability"} (all in
+\eqn{(0, 1]}) or \code{"count"} (any above 1).
+\item \code{values}, \code{value_offsets}: for every type but \code{"binary"}, the values of
 the set bits, column after column in row order, and the offset of each
 column in \code{values} (\code{bitset_m + 1} entries); \code{NULL} for 0/1.
 }

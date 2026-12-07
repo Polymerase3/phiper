@@ -41,7 +41,8 @@
 #'   weighted group levels).
 #' @return A tibble with `feature`, `peptide_id`, `group1`, `group2`,
 #'   `prop1`, `prop2`, `n1`, `n2`, and the attributes `value_type` and
-#'   `value_col` of the result (counts change the plotters' axes).
+#'   `value_col` of the result (counts and neglogp change the
+#'   plotters' axes).
 #' @keywords internal
 .ph_delta2_prev_tbl <- function(x, term = c("group", "time"),
                                 group_col = NULL, adjusted = FALSE) {
@@ -90,13 +91,13 @@
   out
 }
 
-# Counts: the prevalence plotters show means of the counts on log axes
-# (log1p, and a signed pseudo-log for differences) as plain numbers instead
-# of prevalences on percent axes. The label of the plotted quantity
+# Counts and neglogp: the prevalence plotters show means of the values on log
+# axes (log1p, and a signed pseudo-log for differences) as plain numbers
+# instead of prevalences on percent axes. The label of the plotted quantity
 # ("mean cpm"), or NULL for prevalences (0/1, probabilities, compute_pop()
 # tables).
 .ph_delta2_count_label <- function(prev_tbl) {
-  if (!identical(attr(prev_tbl, "value_type"), "count")) {
+  if (!isTRUE(attr(prev_tbl, "value_type") %in% c("count", "neglogp"))) {
     return(NULL)
   }
   paste("mean", attr(prev_tbl, "value_col"))
