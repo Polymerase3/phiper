@@ -105,6 +105,7 @@ utils::globalVariables(c(
   "group_value",
   "group_value_1",
   "group_value_2",
+  "idx",
   "idx_hits_g1",
   "idx_hits_g2",
   "k",
