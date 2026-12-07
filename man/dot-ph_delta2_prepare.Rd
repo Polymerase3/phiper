@@ -7,7 +7,7 @@
 .ph_delta2_prepare(
   x,
   group_cols,
-  exist_col = "exist",
+  value_col = "exist",
   time_col = NULL,
   subject_col = "subject_id",
   sample_col = "sample_id",
@@ -16,12 +16,13 @@
 }
 \arguments{
 \item{x}{A \code{phip_data} object or a data frame in long format with columns
-\code{sample_id}, \code{subject_id}, \code{peptide_id}, \code{exist_col}, \code{group_cols} and,
+\code{sample_id}, \code{subject_id}, \code{peptide_id}, \code{value_col}, \code{group_cols} and,
 if given, \code{time_col}.}
 
 \item{group_cols}{Character vector of grouping columns.}
 
-\item{exist_col}{Name of the 0/1 presence column. Default \code{"exist"}.}
+\item{value_col}{Name of the value column: 0/1 presence or probabilities in
+[0, 1]. Default \code{"exist"}.}
 
 \item{time_col}{Optional name of the timepoint column. If \code{NULL}, every
 sample gets the single timepoint level 1.}
@@ -49,15 +50,21 @@ the group value varies within the subject (e.g. a timepoint column).
 indices above point into.
 \item \code{samples_meta}: one row per sample in \code{samples_order}, with
 \code{sample_id}, \code{subject_id}, \code{time_col}, \code{group_cols} and \code{extra_cols}.
-\item \code{peptides_order}: peptide IDs with at least one positive sample; the
+\item \code{peptides_order}: peptide IDs with at least one nonzero value; the
 bitset columns.
-\item \code{bitset_raw}, \code{bitset_m}, \code{bitset_words}: packed 64-bit bitset of
-\code{bitset_m} peptide columns with \code{bitset_words} words each, as returned
-by \code{build_bitset_unpaired()}.
+\item \code{bitset_raw}, \code{bitset_m}, \code{bitset_words}: packed 64-bit bitset of the
+nonzero values, \code{bitset_m} peptide columns with \code{bitset_words} words
+each, as returned by \code{build_bitset_unpaired()}.
+\item \code{value_type}: \code{"binary"} (every nonzero value is 1) or
+\code{"probability"}.
+\item \code{values}, \code{value_offsets}: for probabilities, the values of the set
+bits, column after column in row order, and the offset of each column
+in \code{values} (\code{bitset_m + 1} entries); \code{NULL} for 0/1.
 }
 }
 \description{
-Build the sample-level presence bitset and the index vectors
-that map samples to subjects, timepoints and group levels.
+Build the sample-level presence bitset (with the values of
+its set bits for probabilities) and the index vectors that map samples to
+subjects, timepoints and group levels.
 }
 \keyword{internal}

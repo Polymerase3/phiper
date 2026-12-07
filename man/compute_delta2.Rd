@@ -9,7 +9,7 @@ compute_delta2(
   x,
   rank_cols,
   group_cols,
-  exist_col = "exist",
+  value_col = "exist",
   subject_col = "subject_id",
   sample_col = "sample_id",
   time_col = NULL,
@@ -53,7 +53,8 @@ as in \code{\link[=compute_delta]{compute_delta()}}.}
 \item{group_cols}{Character vector of between-subject grouping columns; each
 is tested separately.}
 
-\item{exist_col}{Name of the 0/1 presence column. Default \code{"exist"}.}
+\item{value_col}{Name of the value column: 0/1 presence or probabilities
+in [0, 1] (see Details). Default \code{"exist"}.}
 
 \item{subject_col, sample_col}{Names of the subject and sample ID columns.}
 
@@ -149,7 +150,8 @@ their share of positive samples; time: share of positive samples),
 \code{prevalence_adj} (group levels inverse-propensity weighted as for
 \code{max_delta_adj}; time levels as \code{prevalence}) and \code{n} (subjects or
 samples at the level). Peptides are those of the strata tested.
-\item \code{meta}: the call, \code{B_permutations}, \code{standardize}, and per \code{group_col}
+\item \code{meta}: the call, \code{value_type} (\code{"binary"} or \code{"probability"}),
+\code{B_permutations}, \code{standardize}, and per \code{group_col}
 the design, the
 propensity and time-propensity diagnostics, the dropout diagnostics, the
 sampler used and \code{rho_hat} (per stratum with \code{rho_by_stratum = TRUE}).
@@ -164,6 +166,18 @@ every sample is its own row: a subject's samples are never collapsed, so
 the number of samples per subject does not act as a hidden covariate.
 }
 \details{
+\strong{Values.} \code{value_col} holds 0/1 presence or the probability that a
+peptide is a hit in a sample; the type is read from the values (every
+nonzero value 1: presence; all in \eqn{(0, 1]}: probabilities). With
+probabilities every quantity below takes the probability in place of the
+0/1 value: a subject's positivity is the mean probability over its samples,
+the pooled prevalence (strata, \code{se_invvar} weights) is the mean
+probability, the \code{n_eff_sqrt} weight is the square root of the expected
+number of positive samples, and the effect sizes and \verb{$peptides} are
+differences and means of probabilities. The statistics keep their exact
+permutation moments, which use the values' sums of squares. Values above 1
+(e.g. counts) are not supported yet.
+
 \strong{Per-peptide statistic.} Each term is a score statistic standardised by
 its exact permutation moments:
 \itemize{
