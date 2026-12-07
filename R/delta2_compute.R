@@ -24,9 +24,11 @@
 #'
 #' @details
 #' **Values.** `value_col` holds 0/1 presence, the probability that a
-#' peptide is a hit in a sample, or counts (e.g. CPM from [add_cpm()]); the
-#' type is read from the values (every nonzero value 1: presence; all in
-#' \eqn{(0, 1]}: probabilities; any above 1: counts). With
+#' peptide is a hit in a sample, counts (e.g. CPM from [add_cpm()]) or
+#' enrichment scores \eqn{-\log_{10} p} (`neglogp`). `value_type = "auto"`
+#' reads the type from the values (every nonzero value 1: presence; all in
+#' \eqn{(0, 1]}: probabilities; any above 1: counts); `neglogp` is never
+#' read from the values and needs `value_type = "neglogp"`. With
 #' probabilities every quantity below takes the probability in place of the
 #' 0/1 value: a subject's positivity is the mean probability over its samples,
 #' the pooled prevalence (strata, `se_invvar` weights) is the mean
@@ -46,6 +48,13 @@
 #' unchanged. Peptides are pooled with equal weights and without prevalence
 #' strata (`weight_mode = "equal"`, `strat_bins = 0`, `rho_by_stratum =
 #' FALSE`, with a warning when other values were given).
+#'
+#' With `value_type = "neglogp"` the values are \eqn{-\log_{10}} enrichment
+#' p-values, e.g. `neglogp` of the ZIGP normalisation, and are tested as
+#' counts are: means of neglogp, the same studentised group term and pairs,
+#' and the same pooling. A peptide missing from a sample (e.g. below the
+#' cut-off of a file that lists only peptides with neglogp of at least 2)
+#' counts as 0.
 #'
 #' **Per-peptide statistic.** Each term is a score statistic standardised by
 #' its exact permutation moments:
@@ -164,7 +173,11 @@
 #' @param group_cols Character vector of between-subject grouping columns; each
 #'   is tested separately.
 #' @param value_col Name of the value column: 0/1 presence, probabilities
-#'   in \[0, 1\] or non-negative counts (see Details). Default `"exist"`.
+#'   in \[0, 1\], non-negative counts or neglogp (see Details). Default
+#'   `"exist"`.
+#' @param value_type `"auto"` (read from the values, see Details),
+#'   `"binary"`, `"probability"`, `"count"` or `"neglogp"`. `"binary"` needs
+#'   every nonzero value to be 1 and `"probability"` all values in \[0, 1\].
 #' @param subject_col,sample_col Names of the subject and sample ID columns.
 #' @param time_col Optional timepoint column. `NULL` tests the group term only.
 #' @param group_type,time_type `"auto"` (see Details), `"binary"`, `"multi"`;
@@ -233,7 +246,7 @@
 #'   `max_delta_adj`; time levels as `prevalence`) and `n` (subjects or
 #'   samples at the level). Peptides are those of the strata tested.
 #' - `meta`: the call, `value_col`, `value_type` (`"binary"`,
-#'   `"probability"` or `"count"`),
+#'   `"probability"`, `"count"` or `"neglogp"`),
 #'   `B_permutations`, `standardize`, and per `group_col`
 #'   the design, the
 #'   propensity and time-propensity diagnostics, the dropout diagnostics, the
@@ -267,6 +280,7 @@
 compute_delta2 <- function(
   x, rank_cols, group_cols,
   value_col = "exist",
+  value_type = c("auto", "binary", "probability", "count", "neglogp"),
   subject_col = "subject_id",
   sample_col = "sample_id",
   time_col = NULL,
@@ -305,6 +319,7 @@ compute_delta2 <- function(
   chk::chk_character(group_cols)
   chk::chk_true(length(group_cols) >= 1)
   chk::chk_string(value_col)
+  value_type <- match.arg(value_type)
   chk::chk_string(subject_col)
   chk::chk_string(sample_col)
   if (!is.null(time_col)) chk::chk_string(time_col)
@@ -323,7 +338,7 @@ compute_delta2 <- function(
   }
   chk::chk_flag(pairwise)
   chk::chk_flag(rho_by_stratum)
-  # pooling arguments given by the caller (counts override them)
+  # pooling arguments given by the caller (counts and neglogp override them)
   pool_given <- c(
     weight_mode = !missing(weight_mode), strat_bins = !missing(strat_bins)
   )
@@ -375,16 +390,18 @@ compute_delta2 <- function(
     c(subject_col, sample_col, time_col, group_cols, "peptide_id", value_col)
   )
   prep <- .ph_delta2_prepare(x,
-    group_cols = group_cols, value_col = value_col, time_col = time_col,
-    subject_col = subject_col, sample_col = sample_col,
+    group_cols = group_cols, value_col = value_col, value_type = value_type,
+    time_col = time_col, subject_col = subject_col, sample_col = sample_col,
     extra_cols = if (length(extra_cols)) extra_cols
   )
   peptides_order <- prep$peptides_order
   samples_meta <- prep$samples_meta
   sample_subject <- prep$sample_subject
 
-  # counts: equal peptide weights and no prevalence strata (p0 is a mean CPM)
-  if (prep$value_type == "count") {
+  # counts and neglogp: equal peptide weights and no prevalence strata (p0 is
+  # a mean CPM or neglogp)
+  continuous <- prep$value_type %in% c("count", "neglogp")
+  if (continuous) {
     ignored <- c(
       weight_mode = pool_given[["weight_mode"]] && weight_mode != "equal",
       strat_bins = pool_given[["strat_bins"]] && !identical(strat_bins, 0),
@@ -393,8 +410,9 @@ compute_delta2 <- function(
     if (any(ignored)) {
       .ph_warn(
         sprintf(
-          "%s holds counts: equal peptide weights, no prevalence strata.",
-          value_col
+          "%s holds %s: equal peptide weights, no prevalence strata.",
+          value_col,
+          if (prep$value_type == "count") "counts" else "neglogp values"
         ),
         bullets = paste("- ignored:", names(ignored)[ignored])
       )
@@ -682,7 +700,7 @@ compute_delta2 <- function(
       min_m_eff = as.numeric(min_m_eff), covariates = ct$covariates,
       standardize = standardize, values = prep$values,
       value_offsets = prep$value_offsets,
-      robust = prep$value_type == "count"
+      robust = continuous
     )
     if (isTRUE(res$skipped)) {
       return(NULL)
@@ -997,7 +1015,9 @@ print.delta2_result <- function(x, ...) {
 #'   if given, `time_col`.
 #' @param group_cols Character vector of grouping columns.
 #' @param value_col Name of the value column: 0/1 presence, probabilities in
-#'   \[0, 1\] or non-negative counts. Default `"exist"`.
+#'   \[0, 1\], non-negative counts or neglogp. Default `"exist"`.
+#' @param value_type `"auto"` (read from the values), `"binary"`,
+#'   `"probability"`, `"count"` or `"neglogp"`; see [compute_delta2()].
 #' @param time_col Optional name of the timepoint column. If `NULL`, every
 #'   sample gets the single timepoint level 1.
 #' @param subject_col,sample_col Names of the subject and sample ID columns;
@@ -1025,18 +1045,23 @@ print.delta2_result <- function(x, ...) {
 #'   - `bitset_raw`, `bitset_m`, `bitset_words`: packed 64-bit bitset of the
 #'     nonzero values, `bitset_m` peptide columns with `bitset_words` words
 #'     each, as returned by `build_bitset_unpaired()`.
-#'   - `value_type`: `"binary"` (every nonzero value is 1), `"probability"`
-#'     (all in \eqn{(0, 1]}) or `"count"` (any above 1).
-#'   - `values`, `value_offsets`: for probabilities and counts, the values of
+#'   - `value_type`: the type given, or with `"auto"` the type read from the
+#'     values: `"binary"` (every nonzero value is 1), `"probability"` (all in
+#'     \eqn{(0, 1]}) or `"count"` (any above 1).
+#'   - `values`, `value_offsets`: for every type but `"binary"`, the values of
 #'     the set bits, column after column in row order, and the offset of each
 #'     column in `values` (`bitset_m + 1` entries); `NULL` for 0/1.
 #' @keywords internal
 .ph_delta2_prepare <- function(x, group_cols, value_col = "exist",
+                               value_type = "auto",
                                time_col = NULL, subject_col = "subject_id",
                                sample_col = "sample_id", extra_cols = NULL) {
   chk::chk_character(group_cols)
   chk::chk_true(length(group_cols) >= 1)
   chk::chk_string(value_col)
+  chk::chk_subset(
+    value_type, c("auto", "binary", "probability", "count", "neglogp")
+  )
   if (!is.null(time_col)) chk::chk_string(time_col)
   chk::chk_string(subject_col)
   chk::chk_string(sample_col)
@@ -1153,12 +1178,21 @@ print.delta2_result <- function(x, ...) {
   if (!is.numeric(v) || any(!is.finite(v)) || any(v < 0)) {
     .ph_abort(sprintf("%s must hold finite, non-negative numbers.", value_col))
   }
-  value_type <- if (all(v == 1)) {
+  read_type <- if (all(v == 1)) {
     "binary"
   } else if (all(v <= 1)) {
     "probability"
   } else {
     "count"
+  }
+  if (value_type == "auto") {
+    value_type <- read_type
+  } else if (value_type == "binary" && read_type != "binary" ||
+    value_type == "probability" && read_type == "count") {
+    .ph_abort(sprintf(
+      "value_type = \"%s\" does not fit %s, which holds %s values.",
+      value_type, value_col, read_type
+    ))
   }
   if (value_type == "binary") {
     pos_pairs <- dplyr::distinct(pos_pairs, sample_id, peptide_id)
