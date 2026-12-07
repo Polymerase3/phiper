@@ -54,7 +54,10 @@
 #' counts are: means of neglogp, the same studentised group term and pairs,
 #' and the same pooling. A peptide missing from a sample (e.g. below the
 #' cut-off of a file that lists only peptides with neglogp of at least 2)
-#' counts as 0.
+#' counts as 0. An infinite neglogp (p = 0 under the fitted null, e.g. where
+#' its parameters leave no mass in the tail) is set to the largest finite
+#' neglogp of its sample (of the data if the sample has none), with a
+#' message.
 #'
 #' **Per-peptide statistic.** Each term is a score statistic standardised by
 #' its exact permutation moments:
@@ -1175,6 +1178,21 @@ print.delta2_result <- function(x, ...) {
     dplyr::select(sample_id, peptide_id, value = !!rlang::sym(value_col)) |>
     dplyr::collect()
   v <- pos_pairs$value
+  # neglogp: Inf (p = 0 under the fitted null) becomes the largest finite
+  # value of its sample, or of the data where the sample has none
+  if (value_type == "neglogp" && is.numeric(v) && any(v == Inf, na.rm = TRUE)) {
+    inf <- which(v == Inf)
+    fin <- is.finite(v)
+    smax <- tapply(v[fin], pos_pairs$sample_id[fin], max)
+    v[inf] <- smax[as.character(pos_pairs$sample_id[inf])]
+    v[inf][is.na(v[inf])] <- max(v[fin])
+    pos_pairs$value <- v
+    .ph_log_info(sprintf(
+      "%s: %d infinite values in %d samples set to %s.",
+      value_col, length(inf), length(unique(pos_pairs$sample_id[inf])),
+      "the largest finite value of their sample"
+    ))
+  }
   if (!is.numeric(v) || any(!is.finite(v)) || any(v < 0)) {
     .ph_abort(sprintf("%s must hold finite, non-negative numbers.", value_col))
   }
@@ -1185,10 +1203,11 @@ print.delta2_result <- function(x, ...) {
   } else {
     "count"
   }
+  misfit <- value_type == "binary" && read_type != "binary" ||
+    value_type == "probability" && read_type == "count"
   if (value_type == "auto") {
     value_type <- read_type
-  } else if (value_type == "binary" && read_type != "binary" ||
-    value_type == "probability" && read_type == "count") {
+  } else if (misfit) {
     .ph_abort(sprintf(
       "value_type = \"%s\" does not fit %s, which holds %s values.",
       value_type, value_col, read_type

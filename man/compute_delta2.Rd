@@ -204,7 +204,10 @@ p-values, e.g. \code{neglogp} of the ZIGP normalisation, and are tested as
 counts are: means of neglogp, the same studentised group term and pairs,
 and the same pooling. A peptide missing from a sample (e.g. below the
 cut-off of a file that lists only peptides with neglogp of at least 2)
-counts as 0.
+counts as 0. An infinite neglogp (p = 0 under the fitted null, e.g. where
+its parameters leave no mass in the tail) is set to the largest finite
+neglogp of its sample (of the data if the sample has none), with a
+message.
 
 \strong{Per-peptide statistic.} Each term is a score statistic standardised by
 its exact permutation moments:

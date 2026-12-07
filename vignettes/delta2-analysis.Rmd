@@ -561,8 +561,9 @@ res_nlp <- compute_delta2(
 neglogp is tested as counts are: means, the group term and the pairs
 studentised by each level's own variance, equal weights and no prevalence
 strata. A peptide missing from a sample counts as 0, e.g. below the cut-off
-of files that list only peptides with neglogp of at least 2. The values
-must be finite.
+of files that list only peptides with neglogp of at least 2. An infinite
+neglogp (a p-value of 0 under the fitted background) is set to the largest
+finite neglogp of its sample.
 
 ---
 

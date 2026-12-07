@@ -533,6 +533,39 @@ test_that("value_type = \"neglogp\" tests neglogp as counts are tested", {
   )
 })
 
+test_that("an infinite neglogp becomes the largest finite one of its sample", {
+  samples <- .dv_samples()
+  df <- .dv_long(samples, .dv_values(nrow(samples), 8, seed = 14))
+  df$neglogp <- 2 + 40 * df$p_hit
+  df$neglogp[df$p_hit == 0] <- 0
+  prep <- function(d, value_type = "neglogp") {
+    .ph_delta2_prepare(d,
+      group_cols = "group", value_col = "neglogp", value_type = value_type,
+      time_col = "timepoint"
+    )
+  }
+  nz <- df$neglogp > 0
+  n_nz <- table(df$sample_id[nz])
+  id1 <- names(n_nz)[n_nz >= 3][1]
+  s1 <- df$sample_id == id1
+  s2 <- df$sample_id == setdiff(names(n_nz), id1)[1]
+  # two values of s1, and every nonzero value of s2 (no finite one left)
+  i1 <- which(s1 & nz)[1:2]
+  i2 <- which(s2 & nz)
+  want <- df
+  want$neglogp[i1] <- max(df$neglogp[s1 & nz][-(1:2)])
+  want$neglogp[i2] <- max(df$neglogp[-c(i1, i2)])
+  got <- df
+  got$neglogp[c(i1, i2)] <- Inf
+  expect_output(
+    p_got <- prep(got),
+    sprintf("%d infinite values in 2 samples", length(i1) + length(i2))
+  )
+  expect_identical(p_got$values, prep(want)$values)
+  # other types keep the error
+  expect_error(prep(got, "count"), "finite")
+})
+
 test_that("the prevalence plotters draw counts on log axes", {
   samples <- .dv_samples()
   samples <- samples[samples$timepoint != "T3", ]
