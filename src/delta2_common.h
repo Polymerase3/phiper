@@ -109,9 +109,40 @@ inline Vec level_design(int n_levels, const NumericVector& scores, int& L) {
   return d;
 }
 
+// Values of the set bits of a bitset, column after column, each column's in
+// row order (compute_delta2() with probabilities). Without them every set
+// bit counts as 1, the 0/1 case.
+struct Values {
+  const double* v = nullptr;
+  const double* off = nullptr;
+
+  void init(const Nullable<NumericVector>& values,
+            const Nullable<NumericVector>& offsets,
+            const RawVector& bitset_raw, int n_words) {
+    if (values.isNull() && offsets.isNull()) return;
+    if (values.isNull() || offsets.isNull()) stop("values and value_offsets go together.");
+    // a non-double vector would be coerced into a copy that dies with this scope
+    if (TYPEOF(values.get()) != REALSXP || TYPEOF(offsets.get()) != REALSXP) {
+      stop("values and value_offsets must be double vectors.");
+    }
+    const NumericVector vv(values.get()), oo(offsets.get());
+    const R_xlen_t n_cols = bitset_raw.size() / ((R_xlen_t)n_words * 8);
+    if (oo.size() != n_cols + 1) stop("value_offsets must have one entry per bitset column, plus one.");
+    if (oo[n_cols] != (double)vv.size()) stop("value_offsets must end at the number of values.");
+    v = vv.begin();
+    off = oo.begin();
+  }
+
+  // values of a bitset column (1-based), or nullptr for all ones
+  const double* col(int pep_col) const {
+    return v ? v + (size_t)off[pep_col - 1] : nullptr;
+  }
+};
+
 // Shared walk over a contrast: samples kept, their subject and timepoint,
-// per-subject sample counts, and per-peptide positive counts per
-// (subject, timepoint) collected sparsely through a touched-subject list.
+// per-subject sample counts, and per-peptide sums of values (counts of
+// positives for 0/1) per (subject, timepoint) and sums of squares per subject,
+// collected sparsely through a touched-subject list.
 struct Contrast {
   int T = 1;
   int n_sub = 0;                 // subjects with >= 1 sample in the contrast
@@ -123,7 +154,8 @@ struct Contrast {
   double n_samples = 0.0;
 
   // per-peptide scratch
-  std::vector<double> cnt;       // positives per (subject, timepoint)
+  std::vector<double> cnt;       // sum of values per (subject, timepoint)
+  std::vector<double> sq;        // sum of squared values per subject
   std::vector<int> touched;
   std::vector<char> is_touched;
 
@@ -170,24 +202,31 @@ struct Contrast {
       n_samples += 1.0;
     }
     cnt.assign((size_t)n_sub * T, 0.0);
+    sq.assign(n_sub, 0.0);
     is_touched.assign(n_sub, 0);
   }
 
-  // Count positives of one bitset column; returns the number of positives.
-  double count(const uint8_t* col, int n_words, std::vector<double>& St) {
+  // Sum the values of one bitset column (vals: the column's values, or
+  // nullptr for 0/1); returns the total.
+  double count(const uint8_t* col, int n_words, std::vector<double>& St,
+               const double* vals = nullptr) {
     double tot = 0.0;
+    size_t k = 0;
     for (int w = 0; w < n_words; ++w) {
       uint64_t bits = load_word(col + (size_t)w * 8);
       while (bits) {
         const int b = __builtin_ctzll(bits);
         bits &= bits - 1;
+        const double y = vals ? vals[k] : 1.0;
+        ++k;
         const int r = w * 64 + b;
         const int i = slot_sub[r];
         if (i < 0) continue;
         const int t = slot_time[r];
-        cnt[(size_t)i * T + t] += 1.0;
-        St[t] += 1.0;
-        tot += 1.0;
+        cnt[(size_t)i * T + t] += y;
+        sq[i] += y * y;
+        St[t] += y;
+        tot += y;
         if (!is_touched[i]) {
           is_touched[i] = 1;
           touched.push_back(i);
@@ -200,6 +239,7 @@ struct Contrast {
   void reset() {
     for (int i : touched) {
       is_touched[i] = 0;
+      sq[i] = 0.0;
       std::fill(cnt.begin() + (size_t)i * T, cnt.begin() + (size_t)(i + 1) * T, 0.0);
     }
     touched.clear();

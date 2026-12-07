@@ -16,17 +16,22 @@ using namespace Rcpp;
 using namespace delta2;
 
 // Pooled one-way random-effects ANOVA estimate of the intraclass
-// correlation of the sample bits within subjects, summed over peptides.
-// Also returns each subject's total positives (breadth) over pep_cols and
-// each peptide's total positives over the samples.
+// correlation of the sample bits (or values) within subjects, summed over
+// peptides. Also returns each subject's total positives (breadth) over
+// pep_cols and each peptide's total positives over the samples (sums of
+// values with values).
 //
 // [[Rcpp::export]]
 Rcpp::List cpp_delta2_rho(const Rcpp::RawVector& bitset_raw,
                           int n_words,
                           const Rcpp::IntegerVector& pep_cols,
                           const Rcpp::IntegerVector& sample_rows,
-                          const Rcpp::IntegerVector& sample_subject) {
+                          const Rcpp::IntegerVector& sample_subject,
+                          Rcpp::Nullable<Rcpp::NumericVector> values = R_NilValue,
+                          Rcpp::Nullable<Rcpp::NumericVector> value_offsets = R_NilValue) {
   if (n_words <= 0) stop("n_words must be positive.");
+  Values vals;
+  vals.init(values, value_offsets, bitset_raw, n_words);
   IntegerVector time_code(sample_rows.size(), 1);
   Contrast cx;
   cx.init(n_words, sample_rows, sample_subject, time_code, nullptr, 1);
@@ -43,14 +48,15 @@ Rcpp::List cpp_delta2_rho(const Rcpp::RawVector& bitset_raw,
   for (int j = 0; j < pep_cols.size(); ++j) {
     const uint8_t* col = column_ptr(bitset_raw, n_words, pep_cols[j]);
     St[0] = 0.0;
-    const double C = cx.count(col, n_words, St);
+    const double C = cx.count(col, n_words, St, vals.col(pep_cols[j]));
     pep_tot[j] = C;
     double ssb = 0.0;
     for (int i : cx.touched) {
       const double c = cx.cnt[i];
       const double ni = cx.n_i[i];
       ssb += c * c / ni;
-      SSW += c * (ni - c) / ni;
+      // within-subject sum of squares; c (ni - c) / ni for 0/1
+      SSW += (cx.sq[i] * ni - c * c) / ni;
       hits[cx.sub_orig[i] - 1] += c;
     }
     SSB += ssb - C * C / Ns;

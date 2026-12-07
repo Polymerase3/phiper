@@ -507,10 +507,11 @@ struct Stratum {
   }
 
   // per-peptide fixed quantities from the observed data, and effect sizes
-  // (adj: inverse-propensity weight per subject, or empty)
+  // (adj: inverse-propensity weight per subject, or empty; vals: the set
+  // bits' values, or none for 0/1)
   void observed(const RawVector& bitset_raw, int n_words, const IntegerVector& pep_cols,
                 const NumericVector& adj_weight, const NumericVector& time_scores,
-                const IntegerVector& group_code) {
+                const IntegerVector& group_code, const Values& vals) {
     off.assign(m + 1, 0);
     tot.assign(m, 0.0);
     p0.assign(m, 0.0);
@@ -564,7 +565,7 @@ struct Stratum {
       const uint8_t* col = column_ptr(bitset_raw, n_words, pep_cols[j]);
       const int r = rho_of[j];
       const double* wj = &wr[(size_t)r * N];
-      tot[j] = cx.count(col, n_words, St_obs[j]);
+      tot[j] = cx.count(col, n_words, St_obs[j], vals.col(pep_cols[j]));
       p0[j] = cx.n_samples > 0 ? tot[j] / cx.n_samples : 0.0;
 
       double sv2 = 0.0;
@@ -611,7 +612,8 @@ struct Stratum {
         csr_Dr.insert(csr_Dr.end(), Dr.begin(), Dr.end());
         csr_dAd.push_back(spread[i] ? quad(&Arp[(size_t)i * LR], Lr, Dr.data()) : 0.0);
         if (!spread[i]) continue;
-        const double f = c * (ni - c) / ni / (ni - 1.0);
+        // the subject's sample variance; c (ni - c) / ni / (ni - 1) for 0/1
+        const double f = std::max(cx.sq[i] * ni - c * c, 0.0) / ni / (ni - 1.0);
         for (int e = 0; e < LL; ++e) Vt[e] += f * A[(size_t)i * LL + e];
         for (int l = 0; l < Lt; ++l) {
           sumD[l] += D[l];
@@ -994,16 +996,20 @@ Rcpp::List cpp_delta2_score(const Rcpp::RawVector& bitset_raw,
                             const Rcpp::CharacterVector& terms,
                             int n_group_levels, int n_time_levels,
                             double rho,
-                            Rcpp::Nullable<Rcpp::NumericMatrix> covariates = R_NilValue) {
+                            Rcpp::Nullable<Rcpp::NumericMatrix> covariates = R_NilValue,
+                            Rcpp::Nullable<Rcpp::NumericVector> values = R_NilValue,
+                            Rcpp::Nullable<Rcpp::NumericVector> value_offsets = R_NilValue) {
   if (n_words <= 0) stop("n_words must be positive.");
   NumericMatrix cov_m;
   if (covariates.isNotNull()) cov_m = NumericMatrix(covariates.get());
+  Values vals;
+  vals.init(values, value_offsets, bitset_raw, n_words);
   Stratum st;
   st.setup(sample_rows, sample_subject, group_code, time_code, group_scores,
            time_scores, terms, n_group_levels, n_time_levels, n_words,
            pep_cols.size(), NumericVector::create(rho), IntegerMatrix(0, 2),
            covariates.isNotNull() ? &cov_m : nullptr, true);
-  st.observed(bitset_raw, n_words, pep_cols, NumericVector(0), time_scores, group_code);
+  st.observed(bitset_raw, n_words, pep_cols, NumericVector(0), time_scores, group_code, vals);
   const int m = st.m;
 
   Vec r_group((size_t)st.Lg * m), r_time((size_t)st.Lt * m),
@@ -1055,7 +1061,9 @@ Rcpp::List cpp_delta2_score(const Rcpp::RawVector& bitset_raw,
 // (validation only: it shows what the correction is for). With
 // standardize = "two_pass" each peptide's value is standardised by its mean
 // and SD over the observed labels and the draws (a first pass over the same
-// draws) before pooling.
+// draws) before pooling. values / value_offsets (both or neither) give the
+// set bits' values, column after column in row order; without them every set
+// bit is a 1.
 //
 // [[Rcpp::export]]
 Rcpp::List cpp_delta2_contrast(const Rcpp::RawVector& bitset_raw,
@@ -1082,13 +1090,17 @@ Rcpp::List cpp_delta2_contrast(const Rcpp::RawVector& bitset_raw,
                                double min_m_eff,
                                Rcpp::Nullable<Rcpp::NumericMatrix> covariates = R_NilValue,
                                bool residualize = true,
-                               const std::string& standardize = "none") {
+                               const std::string& standardize = "none",
+                               Rcpp::Nullable<Rcpp::NumericVector> values = R_NilValue,
+                               Rcpp::Nullable<Rcpp::NumericVector> value_offsets = R_NilValue) {
   if (standardize != "none" && standardize != "two_pass") {
     stop("standardize must be \"none\" or \"two_pass\".");
   }
   const bool two_pass = (standardize == "two_pass");
   NumericMatrix cov_m;
   if (covariates.isNotNull()) cov_m = NumericMatrix(covariates.get());
+  Values vals;
+  vals.init(values, value_offsets, bitset_raw, n_words);
   Stratum st;
   st.setup(sample_rows, sample_subject, group_code, time_code, group_scores,
            time_scores, terms, n_group_levels, n_time_levels, n_words,
@@ -1109,7 +1121,7 @@ Rcpp::List cpp_delta2_contrast(const Rcpp::RawVector& bitset_raw,
   }
   if (B < 1) stop("Need at least one draw.");
 
-  st.observed(bitset_raw, n_words, pep_cols, adj_weight, time_scores, group_code);
+  st.observed(bitset_raw, n_words, pep_cols, adj_weight, time_scores, group_code, vals);
 
   // time-label masks: kept samples (bitset row, position)
   std::vector<int> kept_pos, kept_row;
@@ -1171,6 +1183,7 @@ Rcpp::List cpp_delta2_contrast(const Rcpp::RawVector& bitset_raw,
   LabShared sh;
   std::vector<int> lab(N);
   std::vector<uint64_t> G((size_t)T * n_words);
+  std::vector<int> row_time(vals.v ? (size_t)n_words * 64 : 0, -1);
   const uint8_t* bits = reinterpret_cast<const uint8_t*>(RAW(bitset_raw));
   auto fill = [&](int b) {
     if (need_group_draws) {
@@ -1189,6 +1202,32 @@ Rcpp::List cpp_delta2_contrast(const Rcpp::RawVector& bitset_raw,
     if (!st.do_time) return;
     if (b < 0) {
       for (int j = 0; j < m; ++j) st.time_r(j, st.St_obs[j], r_time);
+      return;
+    }
+    if (vals.v) {
+      // with values, the shared object is each kept sample's relabelled
+      // timepoint, and a peptide sums its values by it
+      for (size_t q = 0; q < kept_pos.size(); ++q) {
+        const int u = time_draws(kept_pos[q], b);
+        if (u == NA_INTEGER || u < 1 || u > T) stop("time_draws out of range.");
+        row_time[kept_row[q]] = u - 1;
+      }
+      for (int j = 0; j < m; ++j) {
+        const uint8_t* col = bits + (size_t)(pep_cols[j] - 1) * n_words * 8;
+        const double* v = vals.col(pep_cols[j]);
+        std::fill(cnt_u.begin(), cnt_u.end(), 0.0);
+        size_t k = 0;
+        for (int w = 0; w < n_words; ++w) {
+          uint64_t x = load_word(col + (size_t)w * 8);
+          while (x) {
+            const int u = row_time[w * 64 + __builtin_ctzll(x)];
+            x &= x - 1;
+            if (u >= 0) cnt_u[u] += v[k];
+            ++k;
+          }
+        }
+        st.time_r(j, cnt_u, r_time);
+      }
       return;
     }
     // shared object: the mask of samples relabelled to each timepoint
@@ -1377,8 +1416,12 @@ Rcpp::List cpp_delta2_prevalence(const Rcpp::RawVector& bitset_raw,
                                  const Rcpp::IntegerVector& group_code,
                                  const Rcpp::IntegerVector& time_code,
                                  int n_group_levels, int n_time_levels,
-                                 const Rcpp::NumericVector& adj_weight) {
+                                 const Rcpp::NumericVector& adj_weight,
+                                 Rcpp::Nullable<Rcpp::NumericVector> values = R_NilValue,
+                                 Rcpp::Nullable<Rcpp::NumericVector> value_offsets = R_NilValue) {
   const int K = std::max(n_group_levels, 1);
+  Values vals;
+  vals.init(values, value_offsets, bitset_raw, n_words);
   for (R_xlen_t i = 0; i < group_code.size(); ++i) {
     const int g = group_code[i];
     if (g != NA_INTEGER && (g < 1 || g > K)) stop("group_code out of range.");
@@ -1408,7 +1451,7 @@ Rcpp::List cpp_delta2_prevalence(const Rcpp::RawVector& bitset_raw,
   for (int j = 0; j < m; ++j) {
     const uint8_t* col = column_ptr(bitset_raw, n_words, pep_cols[j]);
     std::fill(St.begin(), St.end(), 0.0);
-    tot[j] = cx.count(col, n_words, St);
+    tot[j] = cx.count(col, n_words, St, vals.col(pep_cols[j]));
     for (int i : cx.touched) {
       double c = 0.0;
       for (int t = 0; t < T; ++t) c += cx.cnt[(size_t)i * T + t];
