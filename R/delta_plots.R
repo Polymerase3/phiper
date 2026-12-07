@@ -2223,7 +2223,9 @@ ecdf_plot_interactive <- function(
 #'   \code{protein_seq_id}, \code{pos}, \code{aa_seq}, \code{len_seq} and
 #'   \code{taxon_with_protein_unique_annotation}. If \code{NULL}, the phiperio
 #'   peptide libraries the peptide IDs belong to are detected from their
-#'   prefixes and fetched with \code{get_peptide_library()}.
+#'   prefixes and fetched with \code{get_peptide_library()}. The human proteome
+#'   and ICAM libraries served by phiperio have no \code{aa_seq}: for their
+#'   peptides, pass a \code{peplib} that has it.
 #' @param show_overlap Logical; shade the longest run of overlapping hit
 #'   peptides per protein, group pair and direction (see Details). Default
 #'   \code{TRUE}.
@@ -2367,8 +2369,9 @@ profile_plot <- function(
   miss <- setdiff(lib_cols, colnames(lib))
   .ph_check_cond(
     condition = length(miss) > 0L,
-    error_message = paste("peplib is missing required columns",
-                          "(the phiperio >= 0.6.2 libraries have them)."),
+    error_message = paste("peplib is missing required columns (the phiperio",
+                          ">= 0.6.2 libraries have them, except aa_seq for",
+                          "human proteome and ICAM peptides)."),
     bullets = miss
   )
 
@@ -2396,6 +2399,16 @@ profile_plot <- function(
     error_message = paste("protein_seq_id matches proteins of several peptide",
                           "libraries; pass peplib with one library."),
     bullets = prot_ids[n_libs > 1L]
+  )
+
+  # stacked with the combined library, the human proteome and ICAM libraries
+  # served by phiperio get NA aa_seq: their peptides would run to the protein end
+  no_seq <- unique(lib$protein_seq_id[is.na(lib$aa_seq)])
+  .ph_check_cond(
+    condition = length(no_seq) > 0L,
+    error_message = paste("peplib has no aa_seq for peptides of these proteins;",
+                          "pass peplib with aa_seq."),
+    bullets = no_seq
   )
 
   # ---- panel titles ----------------------------------------------------------

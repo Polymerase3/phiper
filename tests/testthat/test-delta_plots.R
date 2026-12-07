@@ -685,3 +685,16 @@ testthat::test_that("profile_plot rejects IDs shared between libraries", {
   )
   testthat::expect_s3_class(profile_plot(prev, "protB", peplib = lib), "ggplot")
 })
+
+testthat::test_that("profile_plot rejects peptides without aa_seq", {
+  # human proteome and ICAM peptides stacked with the combined library
+  lib <- .make_profile_peplib()
+  lib$aa_seq[2] <- NA
+  prev <- .make_profile_prev()
+
+  testthat::expect_error(
+    profile_plot(prev, "protA", peplib = lib),
+    "peplib has no aa_seq"
+  )
+  testthat::expect_s3_class(profile_plot(prev, "protB", peplib = lib), "ggplot")
+})

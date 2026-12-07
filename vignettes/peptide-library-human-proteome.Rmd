@@ -42,7 +42,7 @@ The following columns describe peptide-level and source-protein information.
 | Column | Description |
 |---|---|
 | `peptide_id` | Unique peptide identifier in the human proteome library. Final IDs use the format `humanProteome_<number>`. |
-| `aa_seq` | Amino-acid sequence of the encoded peptide/oligo. |
+| `aa_seq` | Amino-acid sequence of the encoded peptide/oligo. Not included in the library served by `phiperio`. |
 | `barcode_0` | Nucleotide barcode sequence of 100 nt length. Used to identify the enriched peptide after sequencing. |
 | `pos` | 0-based start position of the selected peptide mapping within the full original source-protein sequence. When multiple valid mappings existed, the first retained position is used in the final table. |
 | `origin` | Original source protein and position of the peptide in the original protein. |
