@@ -23,7 +23,7 @@ the number of samples per subject does not act as a hidden covariate."></head><b
 
     <a class="navbar-brand me-2" href="../index.html">phiper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,8 +149,8 @@ is tested separately.</p></dd>
 
 
 <dt id="arg-value-col">value_col<a class="anchor" aria-label="anchor" href="#arg-value-col"></a></dt>
-<dd><p>Name of the value column: 0/1 presence or probabilities
-in [0, 1] (see Details). Default <code>"exist"</code>.</p></dd>
+<dd><p>Name of the value column: 0/1 presence, probabilities
+in [0, 1] or non-negative counts (see Details). Default <code>"exist"</code>.</p></dd>
 
 
 <dt id="arg-subject-col-sample-col">subject_col, sample_col<a class="anchor" aria-label="anchor" href="#arg-subject-col-sample-col"></a></dt>
@@ -296,11 +296,13 @@ Columns of a term that is never tested are omitted.</p></li>
 <li><p><code>peptides</code> (with <code>return_peptides = TRUE</code>): one row per
 <code>(group_col, peptide_id, factor, level)</code>, with <code>factor</code> <code>"group"</code> or
 <code>"time"</code>, the <code>prevalence</code> at that level (group: mean over subjects of
-their share of positive samples; time: share of positive samples),
+their share of positive samples; time: share of positive samples; with
+probabilities or counts the same means of the values),
 <code>prevalence_adj</code> (group levels inverse-propensity weighted as for
 <code>max_delta_adj</code>; time levels as <code>prevalence</code>) and <code>n</code> (subjects or
 samples at the level). Peptides are those of the strata tested.</p></li>
-<li><p><code>meta</code>: the call, <code>value_type</code> (<code>"binary"</code> or <code>"probability"</code>),
+<li><p><code>meta</code>: the call, <code>value_col</code>, <code>value_type</code> (<code>"binary"</code>,
+<code>"probability"</code> or <code>"count"</code>),
 <code>B_permutations</code>, <code>standardize</code>, and per <code>group_col</code>
 the design, the
 propensity and time-propensity diagnostics, the dropout diagnostics, the
@@ -308,17 +310,27 @@ sampler used and <code>rho_hat</code> (per stratum with <code>rho_by_stratum = T
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>Values.</strong> <code>value_col</code> holds 0/1 presence or the probability that a
-peptide is a hit in a sample; the type is read from the values (every
-nonzero value 1: presence; all in \((0, 1]\): probabilities). With
+    <p><strong>Values.</strong> <code>value_col</code> holds 0/1 presence, the probability that a
+peptide is a hit in a sample, or counts (e.g. CPM from <code><a href="add_cpm.html">add_cpm()</a></code>); the
+type is read from the values (every nonzero value 1: presence; all in
+\((0, 1]\): probabilities; any above 1: counts). With
 probabilities every quantity below takes the probability in place of the
 0/1 value: a subject's positivity is the mean probability over its samples,
 the pooled prevalence (strata, <code>se_invvar</code> weights) is the mean
 probability, the <code>n_eff_sqrt</code> weight is the square root of the expected
 number of positive samples, and the effect sizes and <code>$peptides</code> are
 differences and means of probabilities. The statistics keep their exact
-permutation moments, which use the values' sums of squares. Values above 1
-(e.g. counts) are not supported yet.</p>
+permutation moments, which use the values' sums of squares.</p>
+<p>With counts the same quantities are means: the group term and the pairs
+test the difference in mean count (e.g. mean CPM) between levels, and
+<code>$peptides</code> and the effect sizes are mean counts and their differences.
+Counts are skewed and their spread grows with the mean, so the group term
+and the pairs are studentised per draw by each level's own sum of squared
+residuals (a heteroscedasticity-consistent variance) instead of the pooled
+permutation variance; the p-values stay permutation p-values. The time and
+interaction terms already use per-subject and per-group variances and are
+unchanged. Peptides are pooled with equal weights and without prevalence
+strata (<code>weight_mode = "equal"</code>, <code>strat_bins = 0</code>, <code>rho_by_stratum = FALSE</code>, with a warning when other values were given).</p>
 <p><strong>Per-peptide statistic.</strong> Each term is a score statistic standardised by
 its exact permutation moments:</p><ul><li><p><em>group</em>: each subject contributes its mean positivity minus the
 weighted mean over subjects, times its weight

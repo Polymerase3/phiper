@@ -100,45 +100,45 @@ plot_enrichment_counts(
 # per-group plots
 pd <- load_example_data()
 p <- plot_enrichment_counts(pd, group_cols = c("group","timepoint"))
-#> [11:17:19] INFO  Plotting enrichment counts (<phip_data>)
+#> [12:12:39] INFO  Plotting enrichment counts (<phip_data>)
 #>                  -> group_cols: 'group', 'timepoint'
-#> [11:17:19] INFO  building enrichment count plot
+#> [12:12:39] INFO  building enrichment count plot
 #>                  -> grouping variable: 'group'
-#> [11:17:19] OK    plot built
-#> [11:17:19] OK    building enrichment count plot - done
-#>                  -> elapsed: 0.104s
-#> [11:17:19] INFO  building enrichment count plot
+#> [12:12:39] OK    plot built
+#> [12:12:39] OK    building enrichment count plot - done
+#>                  -> elapsed: 0.16s
+#> [12:12:39] INFO  building enrichment count plot
 #>                  -> grouping variable: 'timepoint'
-#> [11:17:19] OK    plot built
-#> [11:17:19] OK    building enrichment count plot - done
-#>                  -> elapsed: 0.116s
-#> [11:17:19] OK    Plotting enrichment counts (<phip_data>) - done
-#>                  -> elapsed: 0.221s
+#> [12:12:39] OK    plot built
+#> [12:12:39] OK    building enrichment count plot - done
+#>                  -> elapsed: 0.16s
+#> [12:12:39] OK    Plotting enrichment counts (<phip_data>) - done
+#>                  -> elapsed: 0.322s
 
 # add interaction plot
 p2 <- plot_enrichment_counts(pd,
   group_cols = c("group","timepoint"),
   group_interaction = TRUE
 )
-#> [11:17:19] INFO  Plotting enrichment counts (<phip_data>)
+#> [12:12:39] INFO  Plotting enrichment counts (<phip_data>)
 #>                  -> group_cols: 'group', 'timepoint'
-#> [11:17:19] INFO  building enrichment count plot
+#> [12:12:39] INFO  building enrichment count plot
 #>                  -> grouping variable: 'group'
-#> [11:17:19] OK    plot built
-#> [11:17:19] OK    building enrichment count plot - done
-#>                  -> elapsed: 0.102s
-#> [11:17:19] INFO  building enrichment count plot
+#> [12:12:39] OK    plot built
+#> [12:12:39] OK    building enrichment count plot - done
+#>                  -> elapsed: 0.171s
+#> [12:12:39] INFO  building enrichment count plot
 #>                  -> grouping variable: 'timepoint'
-#> [11:17:20] OK    plot built
-#> [11:17:20] OK    building enrichment count plot - done
-#>                  -> elapsed: 0.108s
-#> [11:17:20] INFO  building enrichment count plot
+#> [12:12:40] OK    plot built
+#> [12:12:40] OK    building enrichment count plot - done
+#>                  -> elapsed: 0.161s
+#> [12:12:40] INFO  building enrichment count plot
 #>                  -> grouping variable: '..phip_interaction..'
-#> [11:17:20] OK    plot built
-#> [11:17:20] OK    building enrichment count plot - done
-#>                  -> elapsed: 0.102s
-#> [11:17:20] OK    Plotting enrichment counts (<phip_data>) - done
-#>                  -> elapsed: 0.317s
+#> [12:12:40] OK    plot built
+#> [12:12:40] OK    building enrichment count plot - done
+#>                  -> elapsed: 0.183s
+#> [12:12:40] OK    Plotting enrichment counts (<phip_data>) - done
+#>                  -> elapsed: 0.523s
 
 # interaction only
 p3 <- plot_enrichment_counts(pd,
@@ -146,13 +146,13 @@ p3 <- plot_enrichment_counts(pd,
   group_interaction = TRUE,
   interaction_only = TRUE
 )
-#> [11:17:20] INFO  Plotting enrichment counts (<phip_data>)
+#> [12:12:40] INFO  Plotting enrichment counts (<phip_data>)
 #>                  -> group_cols: 'group', 'timepoint'
-#> [11:17:20] INFO  building enrichment count plot
+#> [12:12:40] INFO  building enrichment count plot
 #>                  -> grouping variable: '..phip_interaction..'
-#> [11:17:20] OK    plot built
-#> [11:17:20] OK    building enrichment count plot - done
-#>                  -> elapsed: 0.099s
-#> [11:17:20] OK    Plotting enrichment counts (<phip_data>) - done
-#>                  -> elapsed: 0.104s
+#> [12:12:40] OK    plot built
+#> [12:12:40] OK    building enrichment count plot - done
+#>                  -> elapsed: 0.17s
+#> [12:12:40] OK    Plotting enrichment counts (<phip_data>) - done
+#>                  -> elapsed: 0.179s
 ```

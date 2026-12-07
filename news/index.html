@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phiper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,6 +68,17 @@
       <small>Source: <a href="https://github.com/Polymerase3/phiper/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.0" id="phiper-070-2026-12-07">phiper 0.7.0 (2026-12-07)<a class="anchor" aria-label="anchor" href="#phiper-070-2026-12-07"></a></h2>
+<div class="section level3">
+<h3 id="new-features-0-7-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-7-0"></a></h3>
+<ul><li>
+<code><a href="../reference/compute_delta2.html">compute_delta2()</a></code> takes counts in <code>value_col</code> (any value above 1, e.g. CPM from <code><a href="../reference/add_cpm.html">add_cpm()</a></code>; <code>$meta$value_type</code> is <code>"count"</code>). It tests the difference in mean count between levels; the group term and the pairs are studentised per draw by each level’s own sum of squared residuals (a heteroscedasticity-consistent variance) instead of the pooled permutation variance, since the spread of counts grows with their mean. The time and interaction terms are unchanged. Peptides are pooled with equal weights and without prevalence strata (<code>weight_mode</code>, <code>strat_bins</code> and <code>rho_by_stratum</code> given otherwise are ignored with a warning). Results on 0/1 data and probabilities are unchanged.</li>
+<li>New <code><a href="../reference/add_cpm.html">add_cpm()</a></code>: counts per million of a count column (default <code>counts_hit</code>) per sample, lazily on a <code>phip_data</code> object.</li>
+<li>
+<code><a href="../reference/deltaplot.html">deltaplot()</a></code>, <code><a href="../reference/deltaplot_interactive.html">deltaplot_interactive()</a></code>, <code><a href="../reference/ecdf_plot.html">ecdf_plot()</a></code> and <code><a href="../reference/ecdf_plot_interactive.html">ecdf_plot_interactive()</a></code> show a count <code>delta2_result</code> as mean counts on log axes (log1p, and a signed pseudo-log for differences) instead of prevalences on percent axes. <code>$meta$value_col</code> records the value column.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="phiper-060-2026-12-07">phiper 0.6.0 (2026-12-07)<a class="anchor" aria-label="anchor" href="#phiper-060-2026-12-07"></a></h2>
 <div class="section level3">

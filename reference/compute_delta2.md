@@ -69,8 +69,8 @@ compute_delta2(
 
 - value_col:
 
-  Name of the value column: 0/1 presence or probabilities in \[0, 1\]
-  (see Details). Default `"exist"`.
+  Name of the value column: 0/1 presence, probabilities in \[0, 1\] or
+  non-negative counts (see Details). Default `"exist"`.
 
 - subject_col, sample_col:
 
@@ -220,30 +220,44 @@ An object of class `delta2_result`: a list with
 - `peptides` (with `return_peptides = TRUE`): one row per
   `(group_col, peptide_id, factor, level)`, with `factor` `"group"` or
   `"time"`, the `prevalence` at that level (group: mean over subjects of
-  their share of positive samples; time: share of positive samples),
+  their share of positive samples; time: share of positive samples; with
+  probabilities or counts the same means of the values),
   `prevalence_adj` (group levels inverse-propensity weighted as for
   `max_delta_adj`; time levels as `prevalence`) and `n` (subjects or
   samples at the level). Peptides are those of the strata tested.
 
-- `meta`: the call, `value_type` (`"binary"` or `"probability"`),
-  `B_permutations`, `standardize`, and per `group_col` the design, the
-  propensity and time-propensity diagnostics, the dropout diagnostics,
-  the sampler used and `rho_hat` (per stratum with
-  `rho_by_stratum = TRUE`).
+- `meta`: the call, `value_col`, `value_type` (`"binary"`,
+  `"probability"` or `"count"`), `B_permutations`, `standardize`, and
+  per `group_col` the design, the propensity and time-propensity
+  diagnostics, the dropout diagnostics, the sampler used and `rho_hat`
+  (per stratum with `rho_by_stratum = TRUE`).
 
 ## Details
 
-**Values.** `value_col` holds 0/1 presence or the probability that a
-peptide is a hit in a sample; the type is read from the values (every
-nonzero value 1: presence; all in \\(0, 1\]\\: probabilities). With
-probabilities every quantity below takes the probability in place of the
-0/1 value: a subject's positivity is the mean probability over its
-samples, the pooled prevalence (strata, `se_invvar` weights) is the mean
-probability, the `n_eff_sqrt` weight is the square root of the expected
-number of positive samples, and the effect sizes and `$peptides` are
-differences and means of probabilities. The statistics keep their exact
-permutation moments, which use the values' sums of squares. Values above
-1 (e.g. counts) are not supported yet.
+**Values.** `value_col` holds 0/1 presence, the probability that a
+peptide is a hit in a sample, or counts (e.g. CPM from
+[`add_cpm()`](https://polymerase3.github.io/phiper/reference/add_cpm.md));
+the type is read from the values (every nonzero value 1: presence; all
+in \\(0, 1\]\\: probabilities; any above 1: counts). With probabilities
+every quantity below takes the probability in place of the 0/1 value: a
+subject's positivity is the mean probability over its samples, the
+pooled prevalence (strata, `se_invvar` weights) is the mean probability,
+the `n_eff_sqrt` weight is the square root of the expected number of
+positive samples, and the effect sizes and `$peptides` are differences
+and means of probabilities. The statistics keep their exact permutation
+moments, which use the values' sums of squares.
+
+With counts the same quantities are means: the group term and the pairs
+test the difference in mean count (e.g. mean CPM) between levels, and
+`$peptides` and the effect sizes are mean counts and their differences.
+Counts are skewed and their spread grows with the mean, so the group
+term and the pairs are studentised per draw by each level's own sum of
+squared residuals (a heteroscedasticity-consistent variance) instead of
+the pooled permutation variance; the p-values stay permutation p-values.
+The time and interaction terms already use per-subject and per-group
+variances and are unchanged. Peptides are pooled with equal weights and
+without prevalence strata (`weight_mode = "equal"`, `strat_bins = 0`,
+`rho_by_stratum = FALSE`, with a warning when other values were given).
 
 **Per-peptide statistic.** Each term is a score statistic standardised
 by its exact permutation moments:

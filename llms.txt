@@ -177,6 +177,8 @@ If you’d like to contribute, please read
 - [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md)
   : Sample-level Global Shift in Peptide Prevalence: Group, Time and
   Interaction
+- [`add_cpm()`](https://polymerase3.github.io/phiper/reference/add_cpm.md)
+  : Add per-sample counts per million
 - [`deltaplot()`](https://polymerase3.github.io/phiper/reference/deltaplot.md)
   : Delta-prevalence vs Pooled Prevalence
 - [`deltaplot_interactive()`](https://polymerase3.github.io/phiper/reference/deltaplot_interactive.md)

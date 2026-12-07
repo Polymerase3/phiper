@@ -78,24 +78,24 @@ d <- compute_distance(
   distance = "jaccard",
   n_threads = 2L
 )
-#> [11:17:11] INFO  building abundance matrix from `ps` using `fold_change`.
-#> [11:17:11] INFO  building pivot spec (sample_id x peptide_id).
-#> [11:17:11] INFO  Collecting long table (sample_id, peptide_id, value).
+#> [12:12:28] INFO  building abundance matrix from `ps` using `fold_change`.
+#> [12:12:28] INFO  building pivot spec (sample_id x peptide_id).
+#> [12:12:28] INFO  Collecting long table (sample_id, peptide_id, value).
 #>                  -> compute_distance
-#> [11:17:11] INFO  Pivoting to wide abundance matrix in R.
+#> [12:12:28] INFO  Pivoting to wide abundance matrix in R.
 #>                  -> compute_distance
-#> [11:17:11] INFO  abundance matrix has 43 samples and 5 features after
+#> [12:12:28] INFO  abundance matrix has 43 samples and 5 features after
 #>                  preprocessing.
-#> [11:17:11] INFO  auto normalization selected -> using relative
-#> [11:17:11] INFO  computing distance: jaccard
-#> [11:17:11] INFO  distance matrix computation complete.
+#> [12:12:28] INFO  auto normalization selected -> using relative
+#> [12:12:28] INFO  computing distance: jaccard
+#> [12:12:28] INFO  distance matrix computation complete.
 
 # Compute PCoA vectors on these distances
 pcoa_res <- compute_pcoa(d, neg_correction = "none", n_axes = 3L)
-#> [11:17:11] INFO  performing principal coordinates analysis
-#> [11:17:11] INFO  extracting sample coordinates.
-#> [11:17:11] INFO  summarizing eigenvalues and variance explained.
-#> [11:17:11] INFO  pcoa analysis complete.
+#> [12:12:28] INFO  performing principal coordinates analysis
+#> [12:12:28] INFO  extracting sample coordinates.
+#> [12:12:28] INFO  summarizing eigenvalues and variance explained.
+#> [12:12:28] INFO  pcoa analysis complete.
 
 feature_associations <- compute_pcoa_feature_associations(d, pcoa_res)
 feature_associations

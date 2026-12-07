@@ -543,6 +543,120 @@ and when the peptides track the covariates.
 
 ------------------------------------------------------------------------
 
+## Beyond 0/1: probabilities and counts
+
+`value_col` may hold, instead of 0/1 presence, the probability that a
+peptide is a hit, or counts. The type is read from the values (every
+nonzero value 1: presence; all in (0, 1\]: probabilities; any above 1:
+counts) and reported in `$meta$value_type`.
+
+- **Probabilities** take the place of the 0/1 values everywhere: the
+  prevalences become expected prevalences, and the statistics are those
+  of the 0/1 case.
+- **Counts** are tested on their mean: the group term and the pairs
+  compare the mean count between levels. Counts are skewed and their
+  spread grows with the mean, so these two are studentised by each
+  level’s own variance instead of one pooled variance; the p-values are
+  still permutation p-values. The time and interaction terms are
+  unchanged. Peptides are pooled with equal weights and without
+  prevalence strata.
+
+Test counts per million, so that sequencing depth does not drive the
+result:
+[`add_cpm()`](https://polymerase3.github.io/phiper/reference/add_cpm.md)
+divides each count by its sample’s total. Call it on the full data,
+before any filtering, so that the totals are the samples’ library sizes.
+
+We add read counts to the simulated data: hits get about 200 reads and
+non-hits a few, scaled by each sample’s sequencing depth, and in cases
+the hits of `sp06` get three times as many reads: a change in intensity
+with no change in prevalence.
+
+``` r
+
+depth <- setNames(runif(nrow(samples), 0.5, 2), samples$sample_id)
+sp06_case_hit <- x$exist == 1 & x$group == "case" &
+  x$peptide_id %in% library_tbl$peptide_id[library_tbl$species == "sp06"]
+mu <- ifelse(x$exist == 1, 200, 2) * depth[x$sample_id] *
+  ifelse(sp06_case_hit, 3, 1)
+x$counts_hit <- rnbinom(nrow(x), size = 2, mu = mu)
+x <- add_cpm(x)
+summary(x$cpm)
+#>      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+#>      0.00     62.51    165.14   2500.00    383.52 137635.83
+```
+
+``` r
+
+set.seed(1)
+res_cpm <- compute_delta2(
+  x,
+  rank_cols          = "species",
+  group_cols         = "group",
+  value_col          = "cpm",
+  peptide_library    = library_tbl,
+  propensity_formula = ~age,
+  B_permutations     = 500L
+)
+res_cpm$meta$value_type
+#> [1] "count"
+tc <- res_cpm$terms
+data.frame(
+  feature = tc$feature,
+  T_cpm = round(tc$T_group, 2),
+  p_cpm = tc$p_group,
+  p_presence = adj$terms$p_group[match(tc$feature, adj$terms$feature)]
+)
+#>    feature T_cpm p_cpm p_presence
+#> 1     sp01  3.61 0.001     0.0005
+#> 2     sp02  6.56 0.001     0.0005
+#> 3     sp03  4.60 0.001     0.0005
+#> 4     sp04 -2.23 0.010     0.5140
+#> 5     sp05  1.90 0.032     0.0005
+#> 6     sp06  3.92 0.002     0.2690
+#> 7     sp07 -2.04 0.052     0.6990
+#> 8     sp08 -3.29 0.001     0.8860
+#> 9     sp09 -1.17 0.210     0.1620
+#> 10    sp10 -2.66 0.010     0.5300
+#> 11    sp11 -1.91 0.040     0.6530
+#> 12    sp12  0.63 0.474     0.0120
+#> 13    sp13 -2.83 0.002     0.1830
+#> 14    sp14 -0.73 0.384     0.6370
+#> 15    sp15 -3.34 0.001     0.1440
+#> 16    sp16 -2.34 0.018     0.9080
+#> 17    sp17 -2.14 0.016     0.3170
+#> 18    sp18 -2.16 0.020     0.3450
+#> 19    sp19 -3.39 0.004     0.7460
+#> 20    sp20 -0.52 0.590     0.7600
+```
+
+`sp06` is found by its counts although its prevalence does not change
+(`p_presence` is the propensity-adjusted 0/1 run above), and
+`sp01`-`sp03` and `sp05` by the higher mean CPM that their higher
+prevalence brings.
+
+Most species without any effect come out *lower* in cases, some of them
+significantly. That is not a flaw of the test but a property of CPM: it
+is a share of each sample’s reads, so the reads that the responding
+species gain in cases are lost by every other peptide. Here a quarter of
+the library responds, which shifts the rest visibly; with few responding
+peptides in a large library the shift is small, but strong responses can
+take a large share of a sample’s reads. Read a negative count shift
+together with the other species before calling it a loss.
+
+`max_delta_group` is now a difference in mean CPM. The prevalence
+plotters show a count result as mean CPM on log axes:
+
+``` r
+
+deltaplot(res_cpm, point_size = 1)
+#> [12:19:30] INFO  Preparing delta prevalence plot.
+```
+
+![](delta2-analysis_files/figure-html/counts-plot-1.png)
+
+------------------------------------------------------------------------
+
 ## Plotting a `delta2_result`
 
 The delta plotters accept a `delta2_result` directly. `term` picks what
@@ -593,7 +707,7 @@ weighted prevalences:
 ``` r
 
 deltaplot(adj, adjusted = TRUE, point_size = 1)
-#> [11:21:52] INFO  Preparing delta prevalence plot.
+#> [12:19:32] INFO  Preparing delta prevalence plot.
 ```
 
 ![](delta2-analysis_files/figure-html/deltaplot-1.png)
@@ -601,7 +715,7 @@ deltaplot(adj, adjusted = TRUE, point_size = 1)
 ``` r
 
 deltaplot(adj, term = "time", point_size = 1)
-#> [11:21:53] INFO  Preparing delta prevalence plot.
+#> [12:19:32] INFO  Preparing delta prevalence plot.
 ```
 
 ![](delta2-analysis_files/figure-html/deltaplot-time-1.png)
@@ -647,7 +761,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] phiper_0.6.0
+#> [1] phiper_0.7.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] utf8_1.2.6         sass_0.5.0         future_1.83.0      generics_0.1.4    

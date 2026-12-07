@@ -38,4 +38,5 @@ the prevalences at `group1` / `group2`.
 ## Value
 
 A tibble with `feature`, `peptide_id`, `group1`, `group2`, `prop1`,
-`prop2`, `n1`, `n2`.
+`prop2`, `n1`, `n2`, and the attributes `value_type` and `value_col` of
+the result (counts change the plotters' axes).

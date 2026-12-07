@@ -1,8 +1,8 @@
 # Internal helper: .ph_delta2_prepare
 
 Build the sample-level presence bitset (with the values of its set bits
-for probabilities) and the index vectors that map samples to subjects,
-timepoints and group levels.
+for probabilities and counts) and the index vectors that map samples to
+subjects, timepoints and group levels.
 
 ## Usage
 
@@ -32,8 +32,8 @@ timepoints and group levels.
 
 - value_col:
 
-  Name of the value column: 0/1 presence or probabilities in \[0, 1\].
-  Default `"exist"`.
+  Name of the value column: 0/1 presence, probabilities in \[0, 1\] or
+  non-negative counts. Default `"exist"`.
 
 - time_col:
 
@@ -82,9 +82,9 @@ A list with
   nonzero values, `bitset_m` peptide columns with `bitset_words` words
   each, as returned by `build_bitset_unpaired()`.
 
-- `value_type`: `"binary"` (every nonzero value is 1) or
-  `"probability"`.
+- `value_type`: `"binary"` (every nonzero value is 1), `"probability"`
+  (all in \\(0, 1\]\\) or `"count"` (any above 1).
 
-- `values`, `value_offsets`: for probabilities, the values of the set
-  bits, column after column in row order, and the offset of each column
-  in `values` (`bitset_m + 1` entries); `NULL` for 0/1.
+- `values`, `value_offsets`: for probabilities and counts, the values of
+  the set bits, column after column in row order, and the offset of each
+  column in `values` (`bitset_m + 1` entries); `NULL` for 0/1.

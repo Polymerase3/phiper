@@ -6,10 +6,10 @@
     }
   };
 </script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Internal helper: .ph_delta2_prepare — .ph_delta2_prepare"><meta name="description" content="Build the sample-level presence bitset (with the values of
-its set bits for probabilities) and the index vectors that map samples to
-subjects, timepoints and group levels."><meta property="og:description" content="Build the sample-level presence bitset (with the values of
-its set bits for probabilities) and the index vectors that map samples to
-subjects, timepoints and group levels."></head><body>
+its set bits for probabilities and counts) and the index vectors that map
+samples to subjects, timepoints and group levels."><meta property="og:description" content="Build the sample-level presence bitset (with the values of
+its set bits for probabilities and counts) and the index vectors that map
+samples to subjects, timepoints and group levels."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +17,7 @@ subjects, timepoints and group levels."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">phiper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,8 +75,8 @@ subjects, timepoints and group levels."></head><body>
 
     <div class="ref-description section level2">
     <p>Build the sample-level presence bitset (with the values of
-its set bits for probabilities) and the index vectors that map samples to
-subjects, timepoints and group levels.</p>
+its set bits for probabilities and counts) and the index vectors that map
+samples to subjects, timepoints and group levels.</p>
     </div>
 
     <div class="section level2">
@@ -107,8 +107,8 @@ if given, <code>time_col</code>.</p></dd>
 
 
 <dt id="arg-value-col">value_col<a class="anchor" aria-label="anchor" href="#arg-value-col"></a></dt>
-<dd><p>Name of the value column: 0/1 presence or probabilities in
-[0, 1]. Default <code>"exist"</code>.</p></dd>
+<dd><p>Name of the value column: 0/1 presence, probabilities in
+[0, 1] or non-negative counts. Default <code>"exist"</code>.</p></dd>
 
 
 <dt id="arg-time-col">time_col<a class="anchor" aria-label="anchor" href="#arg-time-col"></a></dt>
@@ -147,11 +147,11 @@ bitset columns.</p></li>
 <li><p><code>bitset_raw</code>, <code>bitset_m</code>, <code>bitset_words</code>: packed 64-bit bitset of the
 nonzero values, <code>bitset_m</code> peptide columns with <code>bitset_words</code> words
 each, as returned by <code>build_bitset_unpaired()</code>.</p></li>
-<li><p><code>value_type</code>: <code>"binary"</code> (every nonzero value is 1) or
-<code>"probability"</code>.</p></li>
-<li><p><code>values</code>, <code>value_offsets</code>: for probabilities, the values of the set
-bits, column after column in row order, and the offset of each column
-in <code>values</code> (<code>bitset_m + 1</code> entries); <code>NULL</code> for 0/1.</p></li>
+<li><p><code>value_type</code>: <code>"binary"</code> (every nonzero value is 1), <code>"probability"</code>
+(all in \((0, 1]\)) or <code>"count"</code> (any above 1).</p></li>
+<li><p><code>values</code>, <code>value_offsets</code>: for probabilities and counts, the values of
+the set bits, column after column in row order, and the offset of each
+column in <code>values</code> (<code>bitset_m + 1</code> entries); <code>NULL</code> for 0/1.</p></li>
 </ul></div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -93,17 +93,17 @@ dist_bc <- compute_distance(
   distance = "jaccard",
   n_threads = 2L
 )
-#> [11:17:11] INFO  building abundance matrix from `ps` using `fold_change`.
-#> [11:17:11] INFO  building pivot spec (sample_id x peptide_id).
-#> [11:17:11] INFO  Collecting long table (sample_id, peptide_id, value).
+#> [12:12:27] INFO  building abundance matrix from `ps` using `fold_change`.
+#> [12:12:27] INFO  building pivot spec (sample_id x peptide_id).
+#> [12:12:27] INFO  Collecting long table (sample_id, peptide_id, value).
 #>                  -> compute_distance
-#> [11:17:11] INFO  Pivoting to wide abundance matrix in R.
+#> [12:12:27] INFO  Pivoting to wide abundance matrix in R.
 #>                  -> compute_distance
-#> [11:17:11] INFO  abundance matrix has 43 samples and 5 features after
+#> [12:12:27] INFO  abundance matrix has 43 samples and 5 features after
 #>                  preprocessing.
-#> [11:17:11] INFO  auto normalization selected -> using relative
-#> [11:17:11] INFO  computing distance: jaccard
-#> [11:17:11] INFO  distance matrix computation complete.
+#> [12:12:27] INFO  auto normalization selected -> using relative
+#> [12:12:27] INFO  computing distance: jaccard
+#> [12:12:27] INFO  distance matrix computation complete.
 
 dispersion_res <- compute_dispersion(
   dist_bc,
@@ -112,11 +112,11 @@ dispersion_res <- compute_dispersion(
   time_col  = "timepoint",
   p_adjust  = "BH"
 )
-#> [11:17:11] INFO  preparing distance labels and metadata.
-#> [11:17:11] INFO  building metadata from `ps`.
-#> [11:17:11] INFO  filtering samples with missing grouping variables.
-#> [11:17:11] INFO  computing global dispersion tests.
-#> [11:17:11] INFO  running pairwise dispersion contrasts.
+#> [12:12:27] INFO  preparing distance labels and metadata.
+#> [12:12:27] INFO  building metadata from `ps`.
+#> [12:12:27] INFO  filtering samples with missing grouping variables.
+#> [12:12:27] INFO  computing global dispersion tests.
+#> [12:12:27] INFO  running pairwise dispersion contrasts.
 dispersion_res$tests
 #> # A tibble: 2 × 6
 #>   scope contrast term       p_value p_adjust n_perm
