@@ -1,7 +1,8 @@
 # Internal helper: .ph_delta2_prepare
 
-Build the sample-level presence bitset and the index vectors that map
-samples to subjects, timepoints and group levels.
+Build the sample-level presence bitset (with the values of its set bits
+for probabilities) and the index vectors that map samples to subjects,
+timepoints and group levels.
 
 ## Usage
 
@@ -9,7 +10,7 @@ samples to subjects, timepoints and group levels.
 .ph_delta2_prepare(
   x,
   group_cols,
-  exist_col = "exist",
+  value_col = "exist",
   time_col = NULL,
   subject_col = "subject_id",
   sample_col = "sample_id",
@@ -22,16 +23,17 @@ samples to subjects, timepoints and group levels.
 - x:
 
   A `phip_data` object or a data frame in long format with columns
-  `sample_id`, `subject_id`, `peptide_id`, `exist_col`, `group_cols`
+  `sample_id`, `subject_id`, `peptide_id`, `value_col`, `group_cols`
   and, if given, `time_col`.
 
 - group_cols:
 
   Character vector of grouping columns.
 
-- exist_col:
+- value_col:
 
-  Name of the 0/1 presence column. Default `"exist"`.
+  Name of the value column: 0/1 presence or probabilities in \[0, 1\].
+  Default `"exist"`.
 
 - time_col:
 
@@ -73,9 +75,16 @@ A list with
 - `samples_meta`: one row per sample in `samples_order`, with
   `sample_id`, `subject_id`, `time_col`, `group_cols` and `extra_cols`.
 
-- `peptides_order`: peptide IDs with at least one positive sample; the
+- `peptides_order`: peptide IDs with at least one nonzero value; the
   bitset columns.
 
-- `bitset_raw`, `bitset_m`, `bitset_words`: packed 64-bit bitset of
-  `bitset_m` peptide columns with `bitset_words` words each, as returned
-  by `build_bitset_unpaired()`.
+- `bitset_raw`, `bitset_m`, `bitset_words`: packed 64-bit bitset of the
+  nonzero values, `bitset_m` peptide columns with `bitset_words` words
+  each, as returned by `build_bitset_unpaired()`.
+
+- `value_type`: `"binary"` (every nonzero value is 1) or
+  `"probability"`.
+
+- `values`, `value_offsets`: for probabilities, the values of the set
+  bits, column after column in row order, and the offset of each column
+  in `values` (`bitset_m + 1` entries); `NULL` for 0/1.

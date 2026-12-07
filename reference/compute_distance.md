@@ -124,16 +124,16 @@ d <- compute_distance(
   distance = "bray",
   n_threads = 2L
 )
-#> [10:36:27] INFO  building abundance matrix from `ps` using `fold_change`.
-#> [10:36:27] INFO  building pivot spec (sample_id x peptide_id).
-#> [10:36:27] INFO  Collecting long table (sample_id, peptide_id, value).
+#> [11:17:11] INFO  building abundance matrix from `ps` using `fold_change`.
+#> [11:17:11] INFO  building pivot spec (sample_id x peptide_id).
+#> [11:17:11] INFO  Collecting long table (sample_id, peptide_id, value).
 #>                  -> compute_distance
-#> [10:36:27] INFO  Pivoting to wide abundance matrix in R.
+#> [11:17:11] INFO  Pivoting to wide abundance matrix in R.
 #>                  -> compute_distance
-#> [10:36:27] INFO  abundance matrix has 43 samples and 5 features after
+#> [11:17:11] INFO  abundance matrix has 43 samples and 5 features after
 #>                  preprocessing.
-#> [10:36:27] INFO  computing distance: bray
-#> [10:36:27] INFO  distance matrix computation complete.
+#> [11:17:11] INFO  computing distance: bray
+#> [11:17:11] INFO  distance matrix computation complete.
 
 a <- attr(d, "abundances")
 a[1:min(5, nrow(a)), 1:min(5, ncol(a)), drop = FALSE]

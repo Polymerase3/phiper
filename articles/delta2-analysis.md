@@ -593,7 +593,7 @@ weighted prevalences:
 ``` r
 
 deltaplot(adj, adjusted = TRUE, point_size = 1)
-#> [10:40:55] INFO  Preparing delta prevalence plot.
+#> [11:21:52] INFO  Preparing delta prevalence plot.
 ```
 
 ![](delta2-analysis_files/figure-html/deltaplot-1.png)
@@ -601,7 +601,7 @@ deltaplot(adj, adjusted = TRUE, point_size = 1)
 ``` r
 
 deltaplot(adj, term = "time", point_size = 1)
-#> [10:40:55] INFO  Preparing delta prevalence plot.
+#> [11:21:53] INFO  Preparing delta prevalence plot.
 ```
 
 ![](delta2-analysis_files/figure-html/deltaplot-time-1.png)
@@ -647,7 +647,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] phiper_0.5.0
+#> [1] phiper_0.6.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] utf8_1.2.6         sass_0.5.0         future_1.83.0      generics_0.1.4    

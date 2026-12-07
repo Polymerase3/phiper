@@ -15,7 +15,7 @@ compute_delta2(
   x,
   rank_cols,
   group_cols,
-  exist_col = "exist",
+  value_col = "exist",
   subject_col = "subject_id",
   sample_col = "sample_id",
   time_col = NULL,
@@ -67,9 +67,10 @@ compute_delta2(
   Character vector of between-subject grouping columns; each is tested
   separately.
 
-- exist_col:
+- value_col:
 
-  Name of the 0/1 presence column. Default `"exist"`.
+  Name of the value column: 0/1 presence or probabilities in \[0, 1\]
+  (see Details). Default `"exist"`.
 
 - subject_col, sample_col:
 
@@ -224,12 +225,25 @@ An object of class `delta2_result`: a list with
   `max_delta_adj`; time levels as `prevalence`) and `n` (subjects or
   samples at the level). Peptides are those of the strata tested.
 
-- `meta`: the call, `B_permutations`, `standardize`, and per `group_col`
-  the design, the propensity and time-propensity diagnostics, the
-  dropout diagnostics, the sampler used and `rho_hat` (per stratum with
+- `meta`: the call, `value_type` (`"binary"` or `"probability"`),
+  `B_permutations`, `standardize`, and per `group_col` the design, the
+  propensity and time-propensity diagnostics, the dropout diagnostics,
+  the sampler used and `rho_hat` (per stratum with
   `rho_by_stratum = TRUE`).
 
 ## Details
+
+**Values.** `value_col` holds 0/1 presence or the probability that a
+peptide is a hit in a sample; the type is read from the values (every
+nonzero value 1: presence; all in \\(0, 1\]\\: probabilities). With
+probabilities every quantity below takes the probability in place of the
+0/1 value: a subject's positivity is the mean probability over its
+samples, the pooled prevalence (strata, `se_invvar` weights) is the mean
+probability, the `n_eff_sqrt` weight is the square root of the expected
+number of positive samples, and the effect sizes and `$peptides` are
+differences and means of probabilities. The statistics keep their exact
+permutation moments, which use the values' sums of squares. Values above
+1 (e.g. counts) are not supported yet.
 
 **Per-peptide statistic.** Each term is a score statistic standardised
 by its exact permutation moments:

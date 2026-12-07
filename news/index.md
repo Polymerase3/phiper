@@ -1,5 +1,24 @@
 # Changelog
 
+## phiper 0.6.0 (2026-12-07)
+
+### Breaking changes
+
+- [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md)’s
+  `exist_col` is now `value_col` (default `"exist"` as before).
+
+### New features
+
+- [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md)
+  takes probabilities in \[0, 1\] (e.g. the probability that a peptide
+  is a hit) in `value_col` as well as 0/1 presence; the type is read
+  from the values and reported as `$meta$value_type`. Every quantity
+  takes the probability in place of the 0/1 value: subject positivity,
+  pooled prevalence (strata and weights), effect sizes and `$peptides`.
+  The statistics keep their exact permutation moments. Values above 1
+  (e.g. counts) give an error for now. Results on 0/1 data are
+  unchanged.
+
 ## phiper 0.5.0 (2026-12-07)
 
 ### New features

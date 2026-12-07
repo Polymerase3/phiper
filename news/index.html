@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phiper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,6 +68,19 @@
       <small>Source: <a href="https://github.com/Polymerase3/phiper/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="phiper-060-2026-12-07">phiper 0.6.0 (2026-12-07)<a class="anchor" aria-label="anchor" href="#phiper-060-2026-12-07"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-6-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-6-0"></a></h3>
+<ul><li>
+<code><a href="../reference/compute_delta2.html">compute_delta2()</a></code>’s <code>exist_col</code> is now <code>value_col</code> (default <code>"exist"</code> as before).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-6-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-6-0"></a></h3>
+<ul><li>
+<code><a href="../reference/compute_delta2.html">compute_delta2()</a></code> takes probabilities in [0, 1] (e.g. the probability that a peptide is a hit) in <code>value_col</code> as well as 0/1 presence; the type is read from the values and reported as <code>$meta$value_type</code>. Every quantity takes the probability in place of the 0/1 value: subject positivity, pooled prevalence (strata and weights), effect sizes and <code>$peptides</code>. The statistics keep their exact permutation moments. Values above 1 (e.g. counts) give an error for now. Results on 0/1 data are unchanged.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="phiper-050-2026-12-07">phiper 0.5.0 (2026-12-07)<a class="anchor" aria-label="anchor" href="#phiper-050-2026-12-07"></a></h2>
 <div class="section level3">

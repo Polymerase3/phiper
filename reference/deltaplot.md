@@ -137,6 +137,6 @@ p <- deltaplot(
   group_pair_values = c("A", "B"),
   group_labels      = c("Group A", "Group B")
 )
-#> [10:36:29] INFO  Preparing delta prevalence plot.
+#> [11:17:12] INFO  Preparing delta prevalence plot.
 print(p)
 ```
