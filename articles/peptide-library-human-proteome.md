@@ -15,23 +15,23 @@ library(dplyr)
 
 peplib <- get_peptide_library("human_proteome") %>%
   collect()
-#> [12:19:37] INFO  Retrieving peptide metadata into DuckDB cache
+#> [13:23:22] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = human_proteome, force_refresh
 #>                     = FALSE)
-#> [12:19:37] INFO  Opened DuckDB connection
+#> [13:23:23] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_human_proteome
-#> [12:19:37] INFO  Starting download
+#> [13:23:23] INFO  Starting download
 #>                    - dest:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/human_proteome_library_09.10.26.rds
-#> [12:19:37] OK    Download succeeded (method = <getOption()>)
-#> [12:19:37] OK    Checksum verified (SHA-256 match)
-#> [12:19:42] OK    Download complete and loaded into R
-#> [12:19:46] INFO  Importing sanitized metadata into DuckDB cache...
-#> [12:19:48] OK    peptide_meta_human_proteome table created in DuckDB cache
-#> [12:19:48] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 11.449s
+#> [13:23:23] OK    Download succeeded (method = <getOption()>)
+#> [13:23:23] OK    Checksum verified (SHA-256 match)
+#> [13:23:28] OK    Download complete and loaded into R
+#> [13:23:32] INFO  Importing sanitized metadata into DuckDB cache...
+#> [13:23:34] OK    peptide_meta_human_proteome table created in DuckDB cache
+#> [13:23:34] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 11.733s
 ```
 
 All columns beginning with `is_` are logical flags: `TRUE` indicates

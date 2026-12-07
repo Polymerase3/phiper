@@ -11,6 +11,7 @@ subjects, timepoints and group levels.
   x,
   group_cols,
   value_col = "exist",
+  value_type = "auto",
   time_col = NULL,
   subject_col = "subject_id",
   sample_col = "sample_id",
@@ -32,8 +33,14 @@ subjects, timepoints and group levels.
 
 - value_col:
 
-  Name of the value column: 0/1 presence, probabilities in \[0, 1\] or
-  non-negative counts. Default `"exist"`.
+  Name of the value column: 0/1 presence, probabilities in \[0, 1\],
+  non-negative counts or neglogp. Default `"exist"`.
+
+- value_type:
+
+  `"auto"` (read from the values), `"binary"`, `"probability"`,
+  `"count"` or `"neglogp"`; see
+  [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md).
 
 - time_col:
 
@@ -82,9 +89,10 @@ A list with
   nonzero values, `bitset_m` peptide columns with `bitset_words` words
   each, as returned by `build_bitset_unpaired()`.
 
-- `value_type`: `"binary"` (every nonzero value is 1), `"probability"`
-  (all in \\(0, 1\]\\) or `"count"` (any above 1).
+- `value_type`: the type given, or with `"auto"` the type read from the
+  values: `"binary"` (every nonzero value is 1), `"probability"` (all in
+  \\(0, 1\]\\) or `"count"` (any above 1).
 
-- `values`, `value_offsets`: for probabilities and counts, the values of
-  the set bits, column after column in row order, and the offset of each
-  column in `values` (`bitset_m + 1` entries); `NULL` for 0/1.
+- `values`, `value_offsets`: for every type but `"binary"`, the values
+  of the set bits, column after column in row order, and the offset of
+  each column in `values` (`bitset_m + 1` entries); `NULL` for 0/1.

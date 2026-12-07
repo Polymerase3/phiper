@@ -16,6 +16,7 @@ compute_delta2(
   rank_cols,
   group_cols,
   value_col = "exist",
+  value_type = c("auto", "binary", "probability", "count", "neglogp"),
   subject_col = "subject_id",
   sample_col = "sample_id",
   time_col = NULL,
@@ -69,8 +70,14 @@ compute_delta2(
 
 - value_col:
 
-  Name of the value column: 0/1 presence, probabilities in \[0, 1\] or
-  non-negative counts (see Details). Default `"exist"`.
+  Name of the value column: 0/1 presence, probabilities in \[0, 1\],
+  non-negative counts or neglogp (see Details). Default `"exist"`.
+
+- value_type:
+
+  `"auto"` (read from the values, see Details), `"binary"`,
+  `"probability"`, `"count"` or `"neglogp"`. `"binary"` needs every
+  nonzero value to be 1 and `"probability"` all values in \[0, 1\].
 
 - subject_col, sample_col:
 
@@ -227,25 +234,28 @@ An object of class `delta2_result`: a list with
   samples at the level). Peptides are those of the strata tested.
 
 - `meta`: the call, `value_col`, `value_type` (`"binary"`,
-  `"probability"` or `"count"`), `B_permutations`, `standardize`, and
-  per `group_col` the design, the propensity and time-propensity
-  diagnostics, the dropout diagnostics, the sampler used and `rho_hat`
-  (per stratum with `rho_by_stratum = TRUE`).
+  `"probability"`, `"count"` or `"neglogp"`), `B_permutations`,
+  `standardize`, and per `group_col` the design, the propensity and
+  time-propensity diagnostics, the dropout diagnostics, the sampler used
+  and `rho_hat` (per stratum with `rho_by_stratum = TRUE`).
 
 ## Details
 
 **Values.** `value_col` holds 0/1 presence, the probability that a
-peptide is a hit in a sample, or counts (e.g. CPM from
-[`add_cpm()`](https://polymerase3.github.io/phiper/reference/add_cpm.md));
-the type is read from the values (every nonzero value 1: presence; all
-in \\(0, 1\]\\: probabilities; any above 1: counts). With probabilities
-every quantity below takes the probability in place of the 0/1 value: a
-subject's positivity is the mean probability over its samples, the
-pooled prevalence (strata, `se_invvar` weights) is the mean probability,
-the `n_eff_sqrt` weight is the square root of the expected number of
-positive samples, and the effect sizes and `$peptides` are differences
-and means of probabilities. The statistics keep their exact permutation
-moments, which use the values' sums of squares.
+peptide is a hit in a sample, counts (e.g. CPM from
+[`add_cpm()`](https://polymerase3.github.io/phiper/reference/add_cpm.md))
+or enrichment scores \\-\log\_{10} p\\ (`neglogp`).
+`value_type = "auto"` reads the type from the values (every nonzero
+value 1: presence; all in \\(0, 1\]\\: probabilities; any above 1:
+counts); `neglogp` is never read from the values and needs
+`value_type = "neglogp"`. With probabilities every quantity below takes
+the probability in place of the 0/1 value: a subject's positivity is the
+mean probability over its samples, the pooled prevalence (strata,
+`se_invvar` weights) is the mean probability, the `n_eff_sqrt` weight is
+the square root of the expected number of positive samples, and the
+effect sizes and `$peptides` are differences and means of probabilities.
+The statistics keep their exact permutation moments, which use the
+values' sums of squares.
 
 With counts the same quantities are means: the group term and the pairs
 test the difference in mean count (e.g. mean CPM) between levels, and
@@ -258,6 +268,16 @@ The time and interaction terms already use per-subject and per-group
 variances and are unchanged. Peptides are pooled with equal weights and
 without prevalence strata (`weight_mode = "equal"`, `strat_bins = 0`,
 `rho_by_stratum = FALSE`, with a warning when other values were given).
+
+With `value_type = "neglogp"` the values are \\-\log\_{10}\\ enrichment
+p-values, e.g. `neglogp` of the ZIGP normalisation, and are tested as
+counts are: means of neglogp, the same studentised group term and pairs,
+and the same pooling. A peptide missing from a sample (e.g. below the
+cut-off of a file that lists only peptides with neglogp of at least 2)
+counts as 0. An infinite neglogp (p = 0 under the fitted null, e.g.
+where its parameters leave no mass in the tail) is set to the largest
+finite neglogp of its sample (of the data if the sample has none), with
+a message.
 
 **Per-peptide statistic.** Each term is a score statistic standardised
 by its exact permutation moments:

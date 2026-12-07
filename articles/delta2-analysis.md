@@ -650,10 +650,38 @@ plotters show a count result as mean CPM on log axes:
 ``` r
 
 deltaplot(res_cpm, point_size = 1)
-#> [12:19:30] INFO  Preparing delta prevalence plot.
+#> [13:23:15] INFO  Preparing delta prevalence plot.
 ```
 
 ![](delta2-analysis_files/figure-html/counts-plot-1.png)
+
+### Enrichment scores: `neglogp`
+
+The normalisation that calls the hits also scores every peptide:
+`neglogp` is \\-\log\_{10}\\ of its p-value under the sample’s own
+background model (ZIGP). It measures how strong a response is, and since
+each sample’s background is fitted to that sample, it is less affected
+than CPM by the reads that other peptides take. Its values look like
+counts, so the type is never read from them and has to be given:
+
+``` r
+
+res_nlp <- compute_delta2(
+  x,
+  rank_cols       = "species",
+  group_cols      = "group",
+  value_col       = "neglogp",
+  value_type      = "neglogp",
+  peptide_library = library_tbl
+)
+```
+
+neglogp is tested as counts are: means, the group term and the pairs
+studentised by each level’s own variance, equal weights and no
+prevalence strata. A peptide missing from a sample counts as 0,
+e.g. below the cut-off of files that list only peptides with neglogp of
+at least 2. An infinite neglogp (a p-value of 0 under the fitted
+background) is set to the largest finite neglogp of its sample.
 
 ------------------------------------------------------------------------
 
@@ -707,7 +735,7 @@ weighted prevalences:
 ``` r
 
 deltaplot(adj, adjusted = TRUE, point_size = 1)
-#> [12:19:32] INFO  Preparing delta prevalence plot.
+#> [13:23:17] INFO  Preparing delta prevalence plot.
 ```
 
 ![](delta2-analysis_files/figure-html/deltaplot-1.png)
@@ -715,7 +743,7 @@ deltaplot(adj, adjusted = TRUE, point_size = 1)
 ``` r
 
 deltaplot(adj, term = "time", point_size = 1)
-#> [12:19:32] INFO  Preparing delta prevalence plot.
+#> [13:23:18] INFO  Preparing delta prevalence plot.
 ```
 
 ![](delta2-analysis_files/figure-html/deltaplot-time-1.png)
@@ -761,7 +789,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] phiper_0.7.0
+#> [1] phiper_0.8.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] utf8_1.2.6         sass_0.5.0         future_1.83.0      generics_0.1.4    

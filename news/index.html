@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phiper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,6 +68,16 @@
       <small>Source: <a href="https://github.com/Polymerase3/phiper/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.0" id="phiper-080-2026-12-07">phiper 0.8.0 (2026-12-07)<a class="anchor" aria-label="anchor" href="#phiper-080-2026-12-07"></a></h2>
+<div class="section level3">
+<h3 id="new-features-0-8-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-8-0"></a></h3>
+<ul><li>
+<code><a href="../reference/compute_delta2.html">compute_delta2()</a></code> gains <code>value_type</code>: <code>"auto"</code> (default) reads the type from the values as before; <code>"binary"</code>, <code>"probability"</code>, <code>"count"</code> and <code>"neglogp"</code> set it. <code>"neglogp"</code> takes -log10 enrichment p-values (e.g. <code>neglogp</code> of the ZIGP normalisation) and tests them as counts are tested: means, the group term and the pairs studentised per level, equal peptide weights and no prevalence strata; it is never read from the values. An infinite neglogp becomes the largest finite neglogp of its sample. A given <code>"binary"</code> or <code>"probability"</code> that does not fit the values is an error. Results without <code>value_type</code> are unchanged.</li>
+<li>
+<code><a href="../reference/deltaplot.html">deltaplot()</a></code>, <code><a href="../reference/deltaplot_interactive.html">deltaplot_interactive()</a></code>, <code><a href="../reference/ecdf_plot.html">ecdf_plot()</a></code> and <code><a href="../reference/ecdf_plot_interactive.html">ecdf_plot_interactive()</a></code> show a neglogp <code>delta2_result</code> as they show counts: mean neglogp on log axes.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.0" id="phiper-070-2026-12-07">phiper 0.7.0 (2026-12-07)<a class="anchor" aria-label="anchor" href="#phiper-070-2026-12-07"></a></h2>
 <div class="section level3">

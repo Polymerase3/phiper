@@ -17,22 +17,22 @@ library(dplyr)
 
 peplib <- get_peptide_library("icam") %>%
   collect()
-#> [12:19:52] INFO  Retrieving peptide metadata into DuckDB cache
+#> [13:23:38] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = icam, force_refresh = FALSE)
-#> [12:19:53] INFO  Opened DuckDB connection
+#> [13:23:39] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_icam
-#> [12:19:53] INFO  Starting download
+#> [13:23:39] INFO  Starting download
 #>                    - dest:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/icam_library_09.10.26.rds
-#> [12:19:53] OK    Download succeeded (method = <getOption()>)
-#> [12:19:53] OK    Checksum verified (SHA-256 match)
-#> [12:19:56] OK    Download complete and loaded into R
-#> [12:20:00] INFO  Importing sanitized metadata into DuckDB cache...
-#> [12:20:02] OK    peptide_meta_icam table created in DuckDB cache
-#> [12:20:02] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 9.597s
+#> [13:23:39] OK    Download succeeded (method = <getOption()>)
+#> [13:23:39] OK    Checksum verified (SHA-256 match)
+#> [13:23:42] OK    Download complete and loaded into R
+#> [13:23:46] INFO  Importing sanitized metadata into DuckDB cache...
+#> [13:23:48] OK    peptide_meta_icam table created in DuckDB cache
+#> [13:23:48] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 9.282s
 ```
 
 All columns beginning with `is_` are binary dummy variables: `1`
