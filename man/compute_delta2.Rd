@@ -53,8 +53,8 @@ as in \code{\link[=compute_delta]{compute_delta()}}.}
 \item{group_cols}{Character vector of between-subject grouping columns; each
 is tested separately.}
 
-\item{value_col}{Name of the value column: 0/1 presence or probabilities
-in [0, 1] (see Details). Default \code{"exist"}.}
+\item{value_col}{Name of the value column: 0/1 presence, probabilities
+in [0, 1] or non-negative counts (see Details). Default \code{"exist"}.}
 
 \item{subject_col, sample_col}{Names of the subject and sample ID columns.}
 
@@ -146,11 +146,13 @@ Columns of a term that is never tested are omitted.
 \item \code{peptides} (with \code{return_peptides = TRUE}): one row per
 \verb{(group_col, peptide_id, factor, level)}, with \code{factor} \code{"group"} or
 \code{"time"}, the \code{prevalence} at that level (group: mean over subjects of
-their share of positive samples; time: share of positive samples),
+their share of positive samples; time: share of positive samples; with
+probabilities or counts the same means of the values),
 \code{prevalence_adj} (group levels inverse-propensity weighted as for
 \code{max_delta_adj}; time levels as \code{prevalence}) and \code{n} (subjects or
 samples at the level). Peptides are those of the strata tested.
-\item \code{meta}: the call, \code{value_type} (\code{"binary"} or \code{"probability"}),
+\item \code{meta}: the call, \code{value_col}, \code{value_type} (\code{"binary"},
+\code{"probability"} or \code{"count"}),
 \code{B_permutations}, \code{standardize}, and per \code{group_col}
 the design, the
 propensity and time-propensity diagnostics, the dropout diagnostics, the
@@ -166,17 +168,28 @@ every sample is its own row: a subject's samples are never collapsed, so
 the number of samples per subject does not act as a hidden covariate.
 }
 \details{
-\strong{Values.} \code{value_col} holds 0/1 presence or the probability that a
-peptide is a hit in a sample; the type is read from the values (every
-nonzero value 1: presence; all in \eqn{(0, 1]}: probabilities). With
+\strong{Values.} \code{value_col} holds 0/1 presence, the probability that a
+peptide is a hit in a sample, or counts (e.g. CPM from \code{\link[=add_cpm]{add_cpm()}}); the
+type is read from the values (every nonzero value 1: presence; all in
+\eqn{(0, 1]}: probabilities; any above 1: counts). With
 probabilities every quantity below takes the probability in place of the
 0/1 value: a subject's positivity is the mean probability over its samples,
 the pooled prevalence (strata, \code{se_invvar} weights) is the mean
 probability, the \code{n_eff_sqrt} weight is the square root of the expected
 number of positive samples, and the effect sizes and \verb{$peptides} are
 differences and means of probabilities. The statistics keep their exact
-permutation moments, which use the values' sums of squares. Values above 1
-(e.g. counts) are not supported yet.
+permutation moments, which use the values' sums of squares.
+
+With counts the same quantities are means: the group term and the pairs
+test the difference in mean count (e.g. mean CPM) between levels, and
+\verb{$peptides} and the effect sizes are mean counts and their differences.
+Counts are skewed and their spread grows with the mean, so the group term
+and the pairs are studentised per draw by each level's own sum of squared
+residuals (a heteroscedasticity-consistent variance) instead of the pooled
+permutation variance; the p-values stay permutation p-values. The time and
+interaction terms already use per-subject and per-group variances and are
+unchanged. Peptides are pooled with equal weights and without prevalence
+strata (\code{weight_mode = "equal"}, \code{strat_bins = 0}, \code{rho_by_stratum = FALSE}, with a warning when other values were given).
 
 \strong{Per-peptide statistic.} Each term is a score statistic standardised by
 its exact permutation moments:

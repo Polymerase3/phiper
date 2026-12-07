@@ -1,3 +1,24 @@
+# phiper 0.7.0 (2026-12-07)
+
+## New features
+
+- `compute_delta2()` takes counts in `value_col` (any value above 1, e.g.
+  CPM from `add_cpm()`; `$meta$value_type` is `"count"`). It tests the
+  difference in mean count between levels; the group term and the pairs
+  are studentised per draw by each level's own sum of squared residuals
+  (a heteroscedasticity-consistent variance) instead of the pooled
+  permutation variance, since the spread of counts grows with their mean.
+  The time and interaction terms are unchanged. Peptides are pooled with
+  equal weights and without prevalence strata (`weight_mode`,
+  `strat_bins` and `rho_by_stratum` given otherwise are ignored with a
+  warning). Results on 0/1 data and probabilities are unchanged.
+- New `add_cpm()`: counts per million of a count column (default
+  `counts_hit`) per sample, lazily on a `phip_data` object.
+- `deltaplot()`, `deltaplot_interactive()`, `ecdf_plot()` and
+  `ecdf_plot_interactive()` show a count `delta2_result` as mean counts on
+  log axes (log1p, and a signed pseudo-log for differences) instead of
+  prevalences on percent axes. `$meta$value_col` records the value column.
+
 # phiper 0.6.0 (2026-12-07)
 
 ## Breaking changes
