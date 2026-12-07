@@ -964,7 +964,7 @@ print.delta2_result <- function(x, ...) {
 #'     bitset columns.
 #'   - `bitset_raw`, `bitset_m`, `bitset_words`: packed 64-bit bitset of
 #'     `bitset_m` peptide columns with `bitset_words` words each, as returned
-#'     by [build_bitset_unpaired()].
+#'     by `build_bitset_unpaired()`.
 #' @keywords internal
 .ph_delta2_prepare <- function(x, group_cols, exist_col = "exist",
                                time_col = NULL, subject_col = "subject_id",

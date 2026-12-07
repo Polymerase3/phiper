@@ -53,7 +53,7 @@ indices above point into.
 bitset columns.
 \item \code{bitset_raw}, \code{bitset_m}, \code{bitset_words}: packed 64-bit bitset of
 \code{bitset_m} peptide columns with \code{bitset_words} words each, as returned
-by \code{\link[=build_bitset_unpaired]{build_bitset_unpaired()}}.
+by \code{build_bitset_unpaired()}.
 }
 }
 \description{
