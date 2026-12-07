@@ -33,7 +33,10 @@ forestplot(
   font_family = "sans",
   seg_width = 1.2,
   point_size = 3.6,
-  show_grid = FALSE
+  show_grid = FALSE,
+  term = c("group", "time", "interaction", "pairwise"),
+  group_col = NULL,
+  group_pair_values = NULL
 )
 ```
 
@@ -42,7 +45,9 @@ forestplot(
 - results_tbl:
 
   Data frame/tibble with at least:
-  `rank, feature, group1, group2, design, T_obs, p_perm`.
+  `rank, feature, group1, group2, design, T_obs, p_perm`. Or a
+  [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md)
+  result (see `term`).
 
 - rank_of_interest:
 
@@ -138,6 +143,16 @@ forestplot(
 - show_grid:
 
   Logical; show major/minor grid lines.
+
+- term, group_col, group_pair_values:
+
+  Used when `results_tbl` is a
+  [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md)
+  result: the term to plot (`"group"`, `"time"`, `"interaction"` with
+  one degree of freedom, or `"pairwise"`), the group column when the
+  result has several, and for `"pairwise"` the pair `c(group1, group2)`
+  when there are several. The arrow labels then default to the term's
+  levels.
 
 ## Value
 

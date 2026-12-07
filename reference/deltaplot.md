@@ -25,7 +25,10 @@ deltaplot(
   plot_title = NULL,
   plot_subtitle = NULL,
   x_label = NULL,
-  y_label = NULL
+  y_label = NULL,
+  term = c("group", "time"),
+  group_col = NULL,
+  adjusted = FALSE
 )
 ```
 
@@ -34,7 +37,9 @@ deltaplot(
 - prev_tbl:
 
   Data frame with columns `group1`, `group2`, `prop1`, `prop2`. Optional
-  `feature` is used for row identity only.
+  `feature` is used for row identity only. Or a
+  [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md)
+  result (see `term`).
 
 - group_pair_values:
 
@@ -87,6 +92,15 @@ deltaplot(
 
   Optional axis labels. Defaults are generated from the group labels.
 
+- term, group_col, adjusted:
+
+  Used when `prev_tbl` is a
+  [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md)
+  result: `term` `"group"` plots the levels of the group column,
+  `"time"` the timepoints; `group_col` picks the group column when the
+  result has several; `adjusted = TRUE` plots the inverse-propensity
+  weighted group prevalences.
+
 ## Value
 
 A `ggplot` object.
@@ -123,6 +137,6 @@ p <- deltaplot(
   group_pair_values = c("A", "B"),
   group_labels      = c("Group A", "Group B")
 )
-#> [11:49:28] INFO  Preparing delta prevalence plot.
+#> [10:36:29] INFO  Preparing delta prevalence plot.
 print(p)
 ```

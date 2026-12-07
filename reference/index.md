@@ -68,6 +68,9 @@
 - [`compute_delta()`](https://polymerase3.github.io/phiper/reference/compute_delta.md)
   : Global Shift in Peptide-level Prevalence via Subject-level
   Permutation
+- [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md)
+  : Sample-level Global Shift in Peptide Prevalence: Group, Time and
+  Interaction
 - [`deltaplot()`](https://polymerase3.github.io/phiper/reference/deltaplot.md)
   : Delta-prevalence vs Pooled Prevalence
 - [`deltaplot_interactive()`](https://polymerase3.github.io/phiper/reference/deltaplot_interactive.md)

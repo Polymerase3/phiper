@@ -15,6 +15,8 @@
   PhIP-seq](https://polymerase3.github.io/phiper/articles/pop-analysis.md):
 - [Delta Analysis in
   PhIP-seq](https://polymerase3.github.io/phiper/articles/delta-analysis.md):
+- [Sample-level Delta Analysis with
+  compute_delta2()](https://polymerase3.github.io/phiper/articles/delta2-analysis.md):
 
 ### Peptide library
 

@@ -122,62 +122,62 @@ A list of class `"beta_capscale"` with elements:
 # \donttest{
 ps <- load_example_data("small_mixture")
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/RtmpVL9x4L/duckdb
+#> ℹ /tmp/RtmpBlu0Ez/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
 #> ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
 #> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 #> ℹ See ?duckdb_storage for details and alternatives.
-#> [11:49:23] INFO  Constructing <phip_data> object
+#> [10:36:24] INFO  Constructing <phip_data> object
 #>                  -> create_data()
-#> [11:49:23] INFO  Fetching peptide metadata library via get_peptide_library()
+#> [10:36:24] INFO  Fetching peptide metadata library via get_peptide_library()
 #>                    - libraries: combined
-#> [11:49:23] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:36:24] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/RtmpVL9x4L/duckdb
+#> ℹ /tmp/RtmpBlu0Ez/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
 #> ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
 #> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 #> ℹ See ?duckdb_storage for details and alternatives.
-#> [11:49:23] INFO  Opened DuckDB connection
+#> [10:36:24] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [11:49:23] OK    Using cached peptide_meta_combined (fast path)
-#> [11:49:23] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.032s
-#> [11:49:23] OK    Peptide metadata acquired
-#> [11:49:23] INFO  Validating <phip_data>
+#> [10:36:24] OK    Using cached peptide_meta_combined (fast path)
+#> [10:36:24] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.024s
+#> [10:36:24] OK    Peptide metadata acquired
+#> [10:36:24] INFO  Validating <phip_data>
 #>                  -> validate_phip_data()
-#> [11:49:23] INFO  Checking structural requirements (shape & mandatory columns)
-#> [11:49:23] INFO  Checking outcome family availability (exist / fold_change /
+#> [10:36:24] INFO  Checking structural requirements (shape & mandatory columns)
+#> [10:36:24] INFO  Checking outcome family availability (exist / fold_change /
 #>                  raw_counts)
-#> [11:49:23] INFO  Checking collisions with reserved names
+#> [10:36:24] INFO  Checking collisions with reserved names
 #>                    - subject_id, sample_id, timepoint, peptide_id, exist,
 #>                      fold_change, counts_input, counts_hit
-#> [11:49:23] INFO  Ensuring all columns are atomic (no list-cols)
-#> [11:49:23] INFO  Checking key uniqueness
-#> [11:49:23] INFO  Validating value ranges & types for outcomes
-#> [11:49:23] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
+#> [10:36:24] INFO  Ensuring all columns are atomic (no list-cols)
+#> [10:36:24] INFO  Checking key uniqueness
+#> [10:36:24] INFO  Validating value ranges & types for outcomes
+#> [10:36:25] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
 #>                    - warn threshold: 50%
-#> [11:49:23] INFO  Checking peptide_id coverage against peptide_library
-#> [11:49:23] INFO  Checking full grid completeness (peptide * sample)
-#> [11:49:23] INFO  Counts table is not a full peptide * sample grid
+#> [10:36:25] INFO  Checking peptide_id coverage against peptide_library
+#> [10:36:25] INFO  Checking full grid completeness (peptide * sample)
+#> [10:36:25] INFO  Counts table is not a full peptide * sample grid
 #>                    - observed rows: 80000
 #>                    - expected rows: 156000
-#> Warning: [11:49:23] WARN  Grid remains incomplete (auto_expand = FALSE).
+#> Warning: [10:36:25] WARN  Grid remains incomplete (auto_expand = FALSE).
 #>                  -> grid completeness
 #>                    - observed rows: 80000
 #>                    - expected rows: 156000.
-#> [11:49:23] OK    Validating <phip_data> - done
-#>                  -> elapsed: 0.373s
-#> [11:49:23] OK    Constructing <phip_data> object - done
-#>                  -> elapsed: 0.424s
+#> [10:36:25] OK    Validating <phip_data> - done
+#>                  -> elapsed: 0.281s
+#> [10:36:25] OK    Constructing <phip_data> object - done
+#>                  -> elapsed: 0.318s
 
 # compute distance matrix
 val_col <- "fold_change"
@@ -189,16 +189,16 @@ dist_bc <- compute_distance(
   distance = "bray",
   n_threads = 2L
 )
-#> [11:49:23] INFO  building abundance matrix from `ps` using `fold_change`.
-#> [11:49:23] INFO  building pivot spec (sample_id x peptide_id).
-#> [11:49:23] INFO  Collecting long table (sample_id, peptide_id, value).
+#> [10:36:25] INFO  building abundance matrix from `ps` using `fold_change`.
+#> [10:36:25] INFO  building pivot spec (sample_id x peptide_id).
+#> [10:36:25] INFO  Collecting long table (sample_id, peptide_id, value).
 #>                  -> compute_distance
-#> [11:49:23] INFO  Pivoting to wide abundance matrix in R.
+#> [10:36:25] INFO  Pivoting to wide abundance matrix in R.
 #>                  -> compute_distance
-#> [11:49:23] INFO  abundance matrix has 43 samples and 5 features after
+#> [10:36:25] INFO  abundance matrix has 43 samples and 5 features after
 #>                  preprocessing.
-#> [11:49:23] INFO  computing distance: bray
-#> [11:49:23] INFO  distance matrix computation complete.
+#> [10:36:25] INFO  computing distance: bray
+#> [10:36:25] INFO  distance matrix computation complete.
 
 # pick a simple constraint that exists in the example data (fallback order)
 dat <- ps
@@ -212,13 +212,13 @@ cap_res <- compute_capscale(
   neg_correction = "none",
   top_features = 30L
 )
-#> [11:49:23] INFO  building metadata from `ps$data_long`.
-#> [11:49:23] INFO  fitting constrained ordination (cap/db-rda)
+#> [10:36:25] INFO  building metadata from `ps$data_long`.
+#> [10:36:25] INFO  fitting constrained ordination (cap/db-rda)
 #>                    - formula: ~group
-#> [11:49:24] INFO  extracting constrained sample scores.
-#> [11:49:24] INFO  computing variance partitioning and permutation tests.
-#> [11:49:24] INFO  computing feature associations: weighted_average.
-#> [11:49:24] INFO  cap analysis complete.
+#> [10:36:25] INFO  extracting constrained sample scores.
+#> [10:36:25] INFO  computing variance partitioning and permutation tests.
+#> [10:36:25] INFO  computing feature associations: weighted_average.
+#> [10:36:25] INFO  cap analysis complete.
 
 cap_res$variance_partition
 #> # A tibble: 3 × 3

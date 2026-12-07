@@ -21,7 +21,7 @@ annotates median shifts and a Kolmogorov-Smirnov (KS) test summary."></head><bod
 
     <a class="navbar-brand me-2" href="../index.html">phiper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.24</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,7 @@ annotates median shifts and a Kolmogorov-Smirnov (KS) test summary."></head><bod
     <li><a class="dropdown-item" href="../articles/beta-diversity.html">Beta Diversity Analysis in PhIP-seq</a></li>
     <li><a class="dropdown-item" href="../articles/pop-analysis.html">Prevalence of Presence (POP) Analysis in PhIP-seq</a></li>
     <li><a class="dropdown-item" href="../articles/delta-analysis.html">Delta Analysis in PhIP-seq</a></li>
+    <li><a class="dropdown-item" href="../articles/delta2-analysis.html">Sample-level Delta Analysis with compute_delta2()</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Peptide library</h6></li>
     <li><a class="dropdown-item" href="../articles/peptide-library.html">Agilent, Twist and Corona2 Library Metadata</a></li>
@@ -99,7 +100,10 @@ annotates median shifts and a Kolmogorov-Smirnov (KS) test summary.</p>
 <span>  plot_title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  plot_subtitle <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  x_label <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  y_label <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  y_label <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  term <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"time"</span><span class="op">)</span>,</span>
+<span>  group_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  adjusted <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -109,7 +113,8 @@ annotates median shifts and a Kolmogorov-Smirnov (KS) test summary.</p>
 
 <dl><dt id="arg-prev-tbl">prev_tbl<a class="anchor" aria-label="anchor" href="#arg-prev-tbl"></a></dt>
 <dd><p>Data frame with columns <code>group1</code>, <code>group2</code>,
-<code>prop1</code>, <code>prop2</code>. Optional <code>feature</code> columns are ignored.</p></dd>
+<code>prop1</code>, <code>prop2</code>. Optional <code>feature</code> columns are ignored.
+Or a <code><a href="compute_delta2.html">compute_delta2()</a></code> result (see <code>term</code>).</p></dd>
 
 
 <dt id="arg-group-pair-values">group_pair_values<a class="anchor" aria-label="anchor" href="#arg-group-pair-values"></a></dt>
@@ -150,6 +155,14 @@ group2)</code>. Use this when <code>prev_tbl</code> contains multiple group pair
 
 <dt id="arg-x-label-y-label">x_label, y_label<a class="anchor" aria-label="anchor" href="#arg-x-label-y-label"></a></dt>
 <dd><p>Optional axis labels.</p></dd>
+
+
+<dt id="arg-term-group-col-adjusted">term, group_col, adjusted<a class="anchor" aria-label="anchor" href="#arg-term-group-col-adjusted"></a></dt>
+<dd><p>Used when <code>prev_tbl</code> is a
+<code><a href="compute_delta2.html">compute_delta2()</a></code> result: <code>term</code> <code>"group"</code> plots the levels of the group
+column, <code>"time"</code> the timepoints; <code>group_col</code> picks the group column when
+the result has several; <code>adjusted = TRUE</code> plots the inverse-propensity
+weighted group prevalences.</p></dd>
 
 </dl></div>
     <div class="section level2">

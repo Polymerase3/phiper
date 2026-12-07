@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phiper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.24</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,7 @@
     <li><a class="dropdown-item" href="../articles/beta-diversity.html">Beta Diversity Analysis in PhIP-seq</a></li>
     <li><a class="dropdown-item" href="../articles/pop-analysis.html">Prevalence of Presence (POP) Analysis in PhIP-seq</a></li>
     <li><a class="dropdown-item" href="../articles/delta-analysis.html">Delta Analysis in PhIP-seq</a></li>
+    <li><a class="dropdown-item" href="../articles/delta2-analysis.html">Sample-level Delta Analysis with compute_delta2()</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Peptide library</h6></li>
     <li><a class="dropdown-item" href="../articles/peptide-library.html">Agilent, Twist and Corona2 Library Metadata</a></li>
@@ -67,6 +68,33 @@
       <small>Source: <a href="https://github.com/Polymerase3/phiper/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.0" id="phiper-050-2026-12-07">phiper 0.5.0 (2026-12-07)<a class="anchor" aria-label="anchor" href="#phiper-050-2026-12-07"></a></h2>
+<div class="section level3">
+<h3 id="new-features-0-5-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-5-0"></a></h3>
+<ul><li>
+<code><a href="../reference/compute_delta2.html">compute_delta2()</a></code> tests, per <code>(rank, feature, group_col)</code> stratum, a between-subject group term, a within-subject time term (<code>time_col</code>) and their interaction, on sample-level data: a subject’s samples are never collapsed, so the number of samples per subject no longer acts as a hidden covariate. Each term is a score statistic pooled over peptides like <code><a href="../reference/compute_delta.html">compute_delta()</a></code>, with a permutation null drawn once per <code>group_col</code> and shared by all strata. Groups with more than two levels get an omnibus test and pairwise tests with max-T adjustment (<code>$pairwise</code>); ordered levels can be tested as a trend (<code>group_scores</code>, <code>time_scores</code>).</li>
+<li>
+<code>propensity_formula</code> makes the group term and pairwise tests valid when group membership depends on covariates: labels are drawn from their conditional law given the covariates (rejection sampling for two groups, a pairwise-swap chain for more), and the statistic is adjusted for the same covariates. <code>time_propensity_formula</code> does the same for within-subject time labels. Effect sizes are reported raw and inverse-propensity weighted (<code>max_delta_adj_*</code>).</li>
+<li>Subject means in the group term are weighted by the within-subject correlation <code>rho</code>, estimated from all peptides by default.</li>
+<li>The result is a <code>delta2_result</code> with a print method: <code>$terms</code> (one row per stratum, term columns suffixed <code>_group</code>, <code>_time</code>, <code>_interaction</code>), <code>$pairwise</code> and <code>$meta</code> (design, propensity, dropout and sampler diagnostics, <code>rho_hat</code>).</li>
+<li>
+<code>inst/validation/</code> holds the simulation studies used as the release gate for <code><a href="../reference/compute_delta2.html">compute_delta2()</a></code> (calibration, power, unbalanced designs, <code>rho</code>) and their latest results.</li>
+<li>
+<code>standardize = "two_pass"</code> in <code><a href="../reference/compute_delta2.html">compute_delta2()</a></code> standardises each peptide’s statistic by its mean and SD over the draws before pooling: a first pass records them over the observed labels and the <code>B_permutations</code> draws, a second replays the same draws. Every peptide then has mean 0 and SD 1 under the null that was actually sampled (propensity draws, swap chain, biased time coins), at twice the permutation cost.</li>
+<li>The result gains <code>$peptides</code>, the per-level prevalence of every peptide (subject-mean prevalence per group level, raw and inverse-propensity weighted; share of positive samples per timepoint). <code>return_peptides = FALSE</code> leaves it out.</li>
+<li>
+<code><a href="../reference/forestplot.html">forestplot()</a></code>, <code><a href="../reference/deltaplot.html">deltaplot()</a></code>, <code><a href="../reference/ecdf_plot.html">ecdf_plot()</a></code> and their interactive versions take a <code>delta2_result</code> directly, with <code>term</code> (and <code>group_col</code>, <code>adjusted</code>, <code>group_pair_values</code>) choosing what to plot.</li>
+<li>The documentation and a new vignette, <code><a href="../articles/delta2-analysis.html">vignette("delta2-analysis")</a></code>, explain how <code>weight_mode</code> chooses the effect scale (<code>equal</code>: arcsine, <code>n_eff_sqrt</code>: log odds ratio, <code>se_invvar</code>: prevalence difference), how prevalence strata temper it, and how to read the propensity diagnostics.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-0-5-0">Changes<a class="anchor" aria-label="anchor" href="#changes-0-5-0"></a></h3>
+<ul><li>
+<code><a href="../reference/compute_delta.html">compute_delta()</a></code>’s peptide-library resolution, <code>rank_feature_keep</code> filter and parallel runner moved, unchanged, into helpers shared with <code><a href="../reference/compute_delta2.html">compute_delta2()</a></code>. Results are unchanged.</li>
+<li>
+<code>nnet</code> is suggested, for the propensity model with three or more groups.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.24" id="phiper-0424-2026-12-05">phiper 0.4.24 (2026-12-05)<a class="anchor" aria-label="anchor" href="#phiper-0424-2026-12-05"></a></h2>
 <div class="section level3">

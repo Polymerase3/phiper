@@ -1,0 +1,81 @@
+# Internal helper: .ph_delta2_prepare
+
+Build the sample-level presence bitset and the index vectors that map
+samples to subjects, timepoints and group levels.
+
+## Usage
+
+``` r
+.ph_delta2_prepare(
+  x,
+  group_cols,
+  exist_col = "exist",
+  time_col = NULL,
+  subject_col = "subject_id",
+  sample_col = "sample_id",
+  extra_cols = NULL
+)
+```
+
+## Arguments
+
+- x:
+
+  A `phip_data` object or a data frame in long format with columns
+  `sample_id`, `subject_id`, `peptide_id`, `exist_col`, `group_cols`
+  and, if given, `time_col`.
+
+- group_cols:
+
+  Character vector of grouping columns.
+
+- exist_col:
+
+  Name of the 0/1 presence column. Default `"exist"`.
+
+- time_col:
+
+  Optional name of the timepoint column. If `NULL`, every sample gets
+  the single timepoint level 1.
+
+- subject_col, sample_col:
+
+  Names of the subject and sample ID columns; they are returned as
+  `subject_id` and `sample_id`.
+
+- extra_cols:
+
+  Further sample-level columns (e.g. propensity covariates) to carry
+  into `samples_meta`; each must have one value per sample.
+
+## Value
+
+A list with
+
+- `samples_order`: sample IDs ordered by
+  `(subject_id, time, sample_id)`; the bitset rows.
+
+- `sample_subject`: 1-based index into `subjects_order`, per sample.
+
+- `sample_time`: 1-based index into `time_levels`, per sample.
+
+- `sample_group`: named list (one entry per `group_cols` element) of
+  1-based indices into `group_levels[[gc]]`, per sample.
+
+- `subject_group`: named list as `sample_group`, per subject; `NA` where
+  the group value varies within the subject (e.g. a timepoint column).
+
+- `subject_n`: number of samples per subject.
+
+- `subjects_order`, `time_levels`, `group_levels`: the level vectors the
+  indices above point into.
+
+- `samples_meta`: one row per sample in `samples_order`, with
+  `sample_id`, `subject_id`, `time_col`, `group_cols` and `extra_cols`.
+
+- `peptides_order`: peptide IDs with at least one positive sample; the
+  bitset columns.
+
+- `bitset_raw`, `bitset_m`, `bitset_words`: packed 64-bit bitset of
+  `bitset_m` peptide columns with `bitset_words` words each, as returned
+  by `build_bitset_unpaired()`.

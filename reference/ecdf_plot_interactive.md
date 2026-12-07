@@ -18,7 +18,10 @@ ecdf_plot_interactive(
   show_median_lines = TRUE,
   show_ks_test = TRUE,
   plot_title = NULL,
-  plot_subtitle = NULL
+  plot_subtitle = NULL,
+  term = c("group", "time"),
+  group_col = NULL,
+  adjusted = FALSE
 )
 ```
 
@@ -26,7 +29,9 @@ ecdf_plot_interactive(
 
 - prev_tbl:
 
-  Data frame with columns `group1`, `group2`, `prop1`, `prop2`.
+  Data frame with columns `group1`, `group2`, `prop1`, `prop2`. Or a
+  [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md)
+  result (see `term`).
 
 - group_pair_values:
 
@@ -61,6 +66,15 @@ ecdf_plot_interactive(
 - plot_title, plot_subtitle:
 
   Optional plot labels.
+
+- term, group_col, adjusted:
+
+  Used when `prev_tbl` is a
+  [`compute_delta2()`](https://polymerase3.github.io/phiper/reference/compute_delta2.md)
+  result: `term` `"group"` plots the levels of the group column,
+  `"time"` the timepoints; `group_col` picks the group column when the
+  result has several; `adjusted = TRUE` plots the inverse-propensity
+  weighted group prevalences.
 
 ## Value
 

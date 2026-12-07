@@ -52,43 +52,43 @@ peptides.
 ``` r
 
 pd <- load_example_data()
-#> [11:50:15] INFO  Constructing <phip_data> object
+#> [10:37:00] INFO  Constructing <phip_data> object
 #>                  -> create_data()
-#> [11:50:15] INFO  Fetching peptide metadata library via get_peptide_library()
+#> [10:37:00] INFO  Fetching peptide metadata library via get_peptide_library()
 #>                    - libraries: combined
-#> [11:50:15] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:37:00] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [11:50:15] INFO  Opened DuckDB connection
+#> [10:37:00] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [11:50:15] OK    Using cached peptide_meta_combined (fast path)
-#> [11:50:15] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.055s
-#> [11:50:15] OK    Peptide metadata acquired
-#> [11:50:15] INFO  Validating <phip_data>
+#> [10:37:00] OK    Using cached peptide_meta_combined (fast path)
+#> [10:37:00] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.039s
+#> [10:37:00] OK    Peptide metadata acquired
+#> [10:37:00] INFO  Validating <phip_data>
 #>                  -> validate_phip_data()
-#> [11:50:15] INFO  Checking structural requirements (shape & mandatory columns)
-#> [11:50:15] INFO  Checking outcome family availability (exist / fold_change /
+#> [10:37:00] INFO  Checking structural requirements (shape & mandatory columns)
+#> [10:37:00] INFO  Checking outcome family availability (exist / fold_change /
 #>                  raw_counts)
-#> [11:50:15] INFO  Checking collisions with reserved names
+#> [10:37:00] INFO  Checking collisions with reserved names
 #>                    - subject_id, sample_id, timepoint, peptide_id, exist,
 #>                      fold_change, counts_input, counts_hit
-#> [11:50:15] INFO  Ensuring all columns are atomic (no list-cols)
-#> [11:50:15] INFO  Checking key uniqueness
-#> [11:50:15] INFO  Validating value ranges & types for outcomes
-#> [11:50:15] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
+#> [10:37:00] INFO  Ensuring all columns are atomic (no list-cols)
+#> [10:37:00] INFO  Checking key uniqueness
+#> [10:37:00] INFO  Validating value ranges & types for outcomes
+#> [10:37:00] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
 #>                    - warn threshold: 50%
-#> [11:50:15] INFO  Checking peptide_id coverage against peptide_library
-#> [11:50:15] INFO  Checking full grid completeness (peptide * sample)
-#> [11:50:15] INFO  Counts table is not a full peptide * sample grid
+#> [10:37:00] INFO  Checking peptide_id coverage against peptide_library
+#> [10:37:01] INFO  Checking full grid completeness (peptide * sample)
+#> [10:37:01] INFO  Counts table is not a full peptide * sample grid
 #>                    - observed rows: 80000
 #>                    - expected rows: 156000
-#> [11:50:15] OK    Validating <phip_data> - done
-#>                  -> elapsed: 0.409s
-#> [11:50:15] OK    Constructing <phip_data> object - done
-#>                  -> elapsed: 0.504s
+#> [10:37:01] OK    Validating <phip_data> - done
+#>                  -> elapsed: 0.315s
+#> [10:37:01] OK    Constructing <phip_data> object - done
+#>                  -> elapsed: 0.383s
 pd
 #> ── <phip_data> ───────────────────────────────────────────────────────────────── 
 #> 
@@ -147,27 +147,27 @@ pop_group <- compute_pop(
   rank_cols  = "peptide_id",
   group_cols = "group"
 )
-#> [11:50:16] INFO  compute_pop
-#> [11:50:16] INFO  compute_pop
+#> [10:37:01] INFO  compute_pop
+#> [10:37:01] INFO  compute_pop
 #>                    - ranks : peptide_id
 #>                    - group_cols: group
 #>                    - exist_col : exist
 #>                    - pop_k_min : 1
 #>                    - paired : FALSE
-#> [11:50:16] INFO  ranks resolved
+#> [10:37:01] INFO  ranks resolved
 #>                    - available: peptide_id
-#> [11:50:16] INFO  computing cohort sizes and validating binary group_cols
-#> [11:50:16] INFO  computing presence per sample via k-of-n rule
-#> [11:50:16] INFO  counting present samples per feature (pop, unpaired)
-#> [11:50:16] INFO  building pairwise comparisons
-#> [11:50:17] OK    materialized; computing Fisher p-values
-#>                    - table: ph_pop_20261205_115016
-#> [11:50:18] OK    done (compute_pop, unpaired)
+#> [10:37:01] INFO  computing cohort sizes and validating binary group_cols
+#> [10:37:01] INFO  computing presence per sample via k-of-n rule
+#> [10:37:01] INFO  counting present samples per feature (pop, unpaired)
+#> [10:37:01] INFO  building pairwise comparisons
+#> [10:37:02] OK    materialized; computing Fisher p-values
+#>                    - table: ph_pop_20261207_103701
+#> [10:37:02] OK    done (compute_pop, unpaired)
 #>                    - rows : 1950
 #>                    - ranks : peptide_id
 #>                    - k_min : 1
-#> [11:50:18] OK    compute_pop - done
-#>                  -> elapsed: 2.568s
+#> [10:37:02] OK    compute_pop - done
+#>                  -> elapsed: 1.52s
 head(pop_group)
 #>         rank        feature group_col group1 n1 N1 prop1 percent1 group2 n2 N2
 #> 1 peptide_id agilent_100642     group      A  0 38     0        0      B  8 42
@@ -223,7 +223,7 @@ deltaplot(
   group_pair_values = c("A", "B"),
   group_labels      = c("Group A", "Group B")
 )
-#> [11:50:18] INFO  Preparing delta prevalence plot.
+#> [10:37:02] INFO  Preparing delta prevalence plot.
 ```
 
 ![](delta-analysis_files/figure-html/deltaplot-basic-1.png)
@@ -247,7 +247,7 @@ deltaplot(
   point_alpha        = 0.15,
   point_size         = 0.4
 )
-#> [11:50:20] INFO  Preparing delta prevalence plot.
+#> [10:37:03] INFO  Preparing delta prevalence plot.
 ```
 
 ![](delta-analysis_files/figure-html/deltaplot-smooth-1.png)
@@ -265,7 +265,7 @@ deltaplot(
   point_alpha         = 0.20,
   arrow_color         = "steelblue"
 )
-#> [11:50:20] INFO  Preparing delta prevalence plot.
+#> [10:37:04] INFO  Preparing delta prevalence plot.
 ```
 
 ![](delta-analysis_files/figure-html/deltaplot-custom-1.png)
@@ -593,40 +593,40 @@ table, because they are present in no sample, are drawn at 0%.
 ``` r
 
 pop_t1 <- compute_pop(pd_t1, rank_cols = "peptide_id", group_cols = "group")
-#> [11:55:48] INFO  compute_pop
-#> [11:55:48] INFO  compute_pop
+#> [10:40:44] INFO  compute_pop
+#> [10:40:44] INFO  compute_pop
 #>                    - ranks : peptide_id
 #>                    - group_cols: group
 #>                    - exist_col : exist
 #>                    - pop_k_min : 1
 #>                    - paired : FALSE
-#> [11:55:48] INFO  ranks resolved
+#> [10:40:44] INFO  ranks resolved
 #>                    - available: peptide_id
-#> [11:55:48] INFO  computing cohort sizes and validating binary group_cols
-#> [11:55:48] INFO  computing presence per sample via k-of-n rule
-#> [11:55:48] INFO  counting present samples per feature (pop, unpaired)
-#> [11:55:49] INFO  building pairwise comparisons
-#> [11:55:50] OK    materialized; computing Fisher p-values
-#>                    - table: ph_pop_20261205_115549
-#> [11:55:50] OK    done (compute_pop, unpaired)
+#> [10:40:44] INFO  computing cohort sizes and validating binary group_cols
+#> [10:40:44] INFO  computing presence per sample via k-of-n rule
+#> [10:40:44] INFO  counting present samples per feature (pop, unpaired)
+#> [10:40:44] INFO  building pairwise comparisons
+#> [10:40:45] OK    materialized; computing Fisher p-values
+#>                    - table: ph_pop_20261207_104044
+#> [10:40:45] OK    done (compute_pop, unpaired)
 #>                    - rows : 1950
 #>                    - ranks : peptide_id
 #>                    - k_min : 1
-#> [11:55:50] OK    compute_pop - done
-#>                  -> elapsed: 2.254s
+#> [10:40:45] OK    compute_pop - done
+#>                  -> elapsed: 1.5s
 
 proteins <- c("protseq_9788", "protseq_25936")
 profile_plot(pop_t1, proteins = proteins, ncol = 2)
-#> [11:55:50] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:40:45] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [11:55:50] INFO  Opened DuckDB connection
+#> [10:40:45] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [11:55:50] OK    Using cached peptide_meta_combined (fast path)
-#> [11:55:50] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.037s
+#> [10:40:45] OK    Using cached peptide_meta_combined (fast path)
+#> [10:40:45] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.031s
 ```
 
 ![](delta-analysis_files/figure-html/profile-plot-1.png)
@@ -650,38 +650,38 @@ pop_two <- compute_pop(
   rank_cols  = "peptide_id",
   group_cols = c("group", "timepoint")
 )
-#> [11:55:51] INFO  compute_pop
-#> [11:55:51] INFO  compute_pop
+#> [10:40:46] INFO  compute_pop
+#> [10:40:46] INFO  compute_pop
 #>                    - ranks : peptide_id
 #>                    - group_cols: group, timepoint
 #>                    - exist_col : exist
 #>                    - pop_k_min : 1
 #>                    - paired : FALSE
-#> [11:55:51] INFO  ranks resolved
+#> [10:40:46] INFO  ranks resolved
 #>                    - available: peptide_id
-#> [11:55:51] INFO  computing cohort sizes and validating binary group_cols
-#> [11:55:52] INFO  computing presence per sample via k-of-n rule
-#> [11:55:52] INFO  counting present samples per feature (pop, unpaired)
-#> [11:55:52] INFO  building pairwise comparisons
-#> [11:55:54] OK    materialized; computing Fisher p-values
-#>                    - table: ph_pop_20261205_115552
-#> [11:55:55] OK    done (compute_pop, unpaired)
+#> [10:40:46] INFO  computing cohort sizes and validating binary group_cols
+#> [10:40:46] INFO  computing presence per sample via k-of-n rule
+#> [10:40:46] INFO  counting present samples per feature (pop, unpaired)
+#> [10:40:46] INFO  building pairwise comparisons
+#> [10:40:47] OK    materialized; computing Fisher p-values
+#>                    - table: ph_pop_20261207_104046
+#> [10:40:48] OK    done (compute_pop, unpaired)
 #>                    - rows : 3900
 #>                    - ranks : peptide_id
 #>                    - k_min : 1
-#> [11:55:55] OK    compute_pop - done
-#>                  -> elapsed: 4.149s
+#> [10:40:48] OK    compute_pop - done
+#>                  -> elapsed: 2.585s
 profile_plot(pop_two, proteins = proteins, ncol = 2)
-#> [11:55:55] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:40:48] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [11:55:55] INFO  Opened DuckDB connection
+#> [10:40:48] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [11:55:55] OK    Using cached peptide_meta_combined (fast path)
-#> [11:55:55] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.031s
+#> [10:40:48] OK    Using cached peptide_meta_combined (fast path)
+#> [10:40:48] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.029s
 ```
 
 ![](delta-analysis_files/figure-html/profile-plot-groups-1.png)
@@ -701,16 +701,16 @@ delta_protein <- compute_delta(
   rank_feature_keep = list(protein_seq_id = proteins),
   B_permutations    = 2000L
 )
-#> [11:55:56] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:40:49] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [11:55:56] INFO  Opened DuckDB connection
+#> [10:40:49] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [11:55:56] OK    Using cached peptide_meta_combined (fast path)
-#> [11:55:56] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.032s
+#> [10:40:49] OK    Using cached peptide_meta_combined (fast path)
+#> [10:40:49] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.035s
 
 profile_plot(
   pop_t1,
@@ -719,16 +719,16 @@ profile_plot(
   delta_tbl = delta_protein,
   ncol      = 2
 )
-#> [11:55:56] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:40:49] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [11:55:56] INFO  Opened DuckDB connection
+#> [10:40:49] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [11:55:56] OK    Using cached peptide_meta_combined (fast path)
-#> [11:55:56] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.033s
+#> [10:40:49] OK    Using cached peptide_meta_combined (fast path)
+#> [10:40:49] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.03s
 ```
 
 ![](delta-analysis_files/figure-html/profile-plot-delta-1.png)
@@ -809,10 +809,10 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] phiper_0.4.24
+#> [1] phiper_0.5.0
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] sass_0.5.0          utf8_1.2.6          future_1.82.0      
+#>  [1] sass_0.5.0          utf8_1.2.6          future_1.83.0      
 #>  [4] generics_0.1.4      tidyr_1.3.2         lattice_0.23-1     
 #>  [7] listenv_1.1.0       digest_0.6.39       magrittr_2.0.5     
 #> [10] evaluate_1.0.5      grid_4.6.2          RColorBrewer_1.1-3 
@@ -834,5 +834,5 @@ sessionInfo()
 #> [58] xfun_0.63           tibble_3.3.1        tidyselect_1.2.1   
 #> [61] knitr_1.52          farver_2.1.2        nlme_3.1-171       
 #> [64] htmltools_0.5.9     labeling_0.4.3      rmarkdown_2.32     
-#> [67] compiler_4.6.2      S7_1.0.0
+#> [67] compiler_4.6.2      S7_1.0.1
 ```

@@ -66,79 +66,79 @@ pd <- convert_standard(
   sample_id_from_filenames = TRUE,     # use file names as sample IDs
   auto_expand = TRUE                   # expand to include all library peptides
 )
-#> [11:56:51] INFO  Constructing <phip_data> object
+#> [10:41:36] INFO  Constructing <phip_data> object
 #>                  -> create_data()
-#> [11:56:51] INFO  Fetching peptide metadata library via get_peptide_library()
+#> [10:41:36] INFO  Fetching peptide metadata library via get_peptide_library()
 #>                    - libraries: combined
-#> [11:56:51] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:41:36] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [11:56:51] INFO  Opened DuckDB connection
+#> [10:41:36] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [11:56:51] OK    Using cached peptide_meta_combined (fast path)
-#> [11:56:51] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.066s
-#> [11:56:51] OK    Peptide metadata acquired
-#> [11:56:51] INFO  Validating <phip_data>
+#> [10:41:36] OK    Using cached peptide_meta_combined (fast path)
+#> [10:41:36] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.04s
+#> [10:41:36] OK    Peptide metadata acquired
+#> [10:41:36] INFO  Validating <phip_data>
 #>                  -> validate_phip_data()
-#> [11:56:51] INFO  Checking structural requirements (shape & mandatory columns)
-#> [11:56:51] INFO  Checking outcome family availability (exist / fold_change /
+#> [10:41:36] INFO  Checking structural requirements (shape & mandatory columns)
+#> [10:41:36] INFO  Checking outcome family availability (exist / fold_change /
 #>                  raw_counts)
-#> [11:56:51] INFO  Checking collisions with reserved names
+#> [10:41:36] INFO  Checking collisions with reserved names
 #>                    - subject_id, sample_id, timepoint, peptide_id, exist,
 #>                      fold_change, counts_input, counts_hit
-#> [11:56:51] INFO  Ensuring all columns are atomic (no list-cols)
-#> [11:56:51] INFO  Checking key uniqueness
-#> [11:56:51] INFO  Validating value ranges & types for outcomes
-#> [11:56:51] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
+#> [10:41:36] INFO  Ensuring all columns are atomic (no list-cols)
+#> [10:41:36] INFO  Checking key uniqueness
+#> [10:41:36] INFO  Validating value ranges & types for outcomes
+#> [10:41:36] INFO  Assessing sparsity (NA/zero prevalence vs threshold)
 #>                    - warn threshold: 50%
-#> [11:56:51] INFO  Checking peptide_id coverage against peptide_library
-#> [11:56:52] INFO  Checking full grid completeness (peptide * sample)
-#> [11:56:52] INFO  Counts table is not a full peptide * sample grid
+#> [10:41:36] INFO  Checking peptide_id coverage against peptide_library
+#> [10:41:36] INFO  Checking full grid completeness (peptide * sample)
+#> [10:41:36] INFO  Counts table is not a full peptide * sample grid
 #>                    - observed rows: 20495
 #>                    - expected rows: 89000
-#> [11:56:52] INFO  Auto-expanding to full grid via expand_data()
+#> [10:41:36] INFO  Auto-expanding to full grid via expand_data()
 #>                    - add_exist = TRUE
 #>                    - exist_col = "exist"
-#> [11:56:52] INFO  Expanding <phip_data> to full grid
+#> [10:41:36] INFO  Expanding <phip_data> to full grid
 #>                  -> updating x$data_long
-#> [11:56:52] INFO  Expanding to full key * id grid
+#> [10:41:36] INFO  Expanding to full key * id grid
 #>                  -> keys: 'sample_id'; id: 'peptide_id'
-#> [11:56:52] INFO  Type probe on lazy table
+#> [10:41:36] INFO  Type probe on lazy table
 #>                  -> collect(head 0)
-#> [11:56:52] INFO  Building Cartesian product of keys and ids
-#> [11:56:52] INFO  Detecting per-key constant (recyclable) columns
+#> [10:41:36] INFO  Building Cartesian product of keys and ids
+#> [10:41:36] INFO  Detecting per-key constant (recyclable) columns
 #>                    - candidates: fold_change, neglogp, padj, input, count
-#> [11:56:52] OK    Column split decided
+#> [10:41:36] OK    Column split decided
 #>                    - recyclable: <none>
 #>                    - non-recyclable: fold_change, neglogp, padj, input, count
-#> [11:56:52] INFO  Preparing fill defaults for introduced rows
+#> [10:41:36] INFO  Preparing fill defaults for introduced rows
 #>                    - numeric/integer: fold_change, neglogp, padj, input, count
 #>                    - logical: <none>
-#> [11:56:52] INFO  Applying user-provided fill overrides
+#> [10:41:36] INFO  Applying user-provided fill overrides
 #>                    - overrides: exist, fold_change, input_count, hit_count,
 #>                      counts_input, counts_hit
-#> [11:56:52] INFO  Adding existence flag column
+#> [10:41:36] INFO  Adding existence flag column
 #>                    - column: "exist"
-#> [11:56:52] OK    Expanding to full key * id grid - done
-#>                  -> elapsed: 0.165s
-#> [11:56:53] INFO  Registering expanded table back to DB
+#> [10:41:36] OK    Expanding to full key * id grid - done
+#>                  -> elapsed: 0.116s
+#> [10:41:37] INFO  Registering expanded table back to DB
 #>                    - name: 'data_long'
 #>                    - materialise_table: TRUE
-#> [11:56:53] INFO  Registering lazy table
+#> [10:41:37] INFO  Registering lazy table
 #>                  -> name: 'data_long'; as TABLE
-#> [11:56:53] INFO  Materialising via dplyr::compute()
-#> [11:56:53] OK    Registering lazy table - done
-#>                  -> elapsed: 0.206s
-#> [11:56:53] OK    Expanding <phip_data> to full grid - done
-#>                  -> elapsed: 1.142s
-#> [11:56:53] OK    Auto-expansion complete; grid is now full
-#> [11:56:53] OK    Validating <phip_data> - done
-#>                  -> elapsed: 1.465s
-#> [11:56:53] OK    Constructing <phip_data> object - done
-#>                  -> elapsed: 1.574s
+#> [10:41:37] INFO  Materialising via dplyr::compute()
+#> [10:41:37] OK    Registering lazy table - done
+#>                  -> elapsed: 0.128s
+#> [10:41:37] OK    Expanding <phip_data> to full grid - done
+#>                  -> elapsed: 0.741s
+#> [10:41:37] OK    Auto-expansion complete; grid is now full
+#> [10:41:37] OK    Validating <phip_data> - done
+#>                  -> elapsed: 1.011s
+#> [10:41:37] OK    Constructing <phip_data> object - done
+#>                  -> elapsed: 1.086s
 ```
 
 Since we are dealing with extremely large tables, `phip_data` objects
@@ -159,11 +159,11 @@ pd
 #> # A tibble: 5 × 8
 #>   sample_id peptide_id     fold_change neglogp  padj input count exist
 #>   <chr>     <chr>                <dbl>   <dbl> <dbl> <dbl> <dbl> <int>
-#> 1 B_12      agilent_101589          0      0       0     0     0     0
-#> 2 B_12      agilent_108515          0      0       0     0     0     0
-#> 3 B_12      agilent_112839        223.    16.0     0   203   617     1
-#> 4 B_12      agilent_12685           0      0       0     0     0     0
-#> 5 B_12      agilent_127869          0      0       0     0     0     0
+#> 1 B_15      agilent_102644      14670.    8.87 0       0.1    17     1
+#> 2 B_15      agilent_108339          0     0    0       0       0     0
+#> 3 B_15      agilent_116049          0     0    0       0       0     0
+#> 4 B_15      agilent_140119          0     0    0       0       0     0
+#> 5 B_15      agilent_146691      12944.    7.94 0.003   0.1    15     1
 #> 
 #> table size: 89,000 rows x 8 columns
 #> 
@@ -210,16 +210,16 @@ turn that into a tibble for convenient exploration:
 
 peplib <- get_peptide_library() %>%
   collect()
-#> [11:56:53] INFO  Retrieving peptide metadata into DuckDB cache
+#> [10:41:37] INFO  Retrieving peptide metadata into DuckDB cache
 #>                  -> get_peptide_library(library = combined, force_refresh =
 #>                     FALSE)
-#> [11:56:53] INFO  Opened DuckDB connection
+#> [10:41:37] INFO  Opened DuckDB connection
 #>                    - cache dir:
 #>                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb
 #>                    - tables: peptide_meta_combined
-#> [11:56:53] OK    Using cached peptide_meta_combined (fast path)
-#> [11:56:53] OK    Retrieving peptide metadata into DuckDB cache - done
-#>                  -> elapsed: 0.032s
+#> [10:41:37] OK    Using cached peptide_meta_combined (fast path)
+#> [10:41:37] OK    Retrieving peptide metadata into DuckDB cache - done
+#>                  -> elapsed: 0.027s
 ```
 
 Let’s now load in the metadata for our samples and include them into our
@@ -259,18 +259,18 @@ p_enrichment_counts <- plot_enrichment_counts(
   pd_with_metadata,
   group_cols = "treatment" # Would also work for more than two groups. Makes a separate panel for each group in this metadata column.
 )
-#> [11:56:55] INFO  Plotting enrichment counts (<phip_data>)
+#> [10:41:39] INFO  Plotting enrichment counts (<phip_data>)
 #>                  -> group_cols: 'treatment'
-#> [11:56:55] INFO  Full-cross detected; pruning non-existing rows before plotting
+#> [10:41:39] INFO  Full-cross detected; pruning non-existing rows before plotting
 #>                    - rule: keep exist == 1
 #>                    - estimated reduction: ~4.3x
-#> [11:56:55] INFO  building enrichment count plot
+#> [10:41:39] INFO  building enrichment count plot
 #>                  -> grouping variable: 'treatment'
-#> [11:56:55] OK    plot built
-#> [11:56:55] OK    building enrichment count plot - done
-#>                  -> elapsed: 0.285s
-#> [11:56:55] OK    Plotting enrichment counts (<phip_data>) - done
-#>                  -> elapsed: 0.289s
+#> [10:41:39] OK    plot built
+#> [10:41:39] OK    building enrichment count plot - done
+#>                  -> elapsed: 0.188s
+#> [10:41:39] OK    Plotting enrichment counts (<phip_data>) - done
+#>                  -> elapsed: 0.192s
 ```
 
 ``` r
@@ -290,14 +290,14 @@ alpha_div <- compute_alpha(
   pd_with_metadata,
   group_cols = "treatment"
 )
-#> [11:56:56] INFO  Full-cross detected; pruning non-existing rows before alpha
+#> [10:41:40] INFO  Full-cross detected; pruning non-existing rows before alpha
 #>                  calc
 #>                    - rule: keep exist == 1
 #>                    - estimated reduction: ~4.3x
-#> [11:56:56] INFO  Computing alpha diversity (<phip_data>)
+#> [10:41:40] INFO  Computing alpha diversity (<phip_data>)
 #>                  -> group_cols: 'treatment'; ranks: 'peptide_id'
-#> [11:56:56] OK    Computing alpha diversity (<phip_data>) - done
-#>                  -> elapsed: 0.183s
+#> [10:41:40] OK    Computing alpha diversity (<phip_data>) - done
+#>                  -> elapsed: 0.147s
 
 alpha_sig <- compute_alpha_significance(alpha_div)
 
@@ -308,10 +308,10 @@ p_alpha_richness <- plot_alpha(
   significance = alpha_sig,
   show_significance = TRUE # Needs the package ggsignif
 )
-#> [11:56:56] INFO  plotting alpha diversity (precomputed)
+#> [10:41:40] INFO  plotting alpha diversity (precomputed)
 #>                  -> metric: richness
-#> [11:56:57] OK    plotting alpha diversity (precomputed) - done
-#>                  -> elapsed: 0.099s
+#> [10:41:40] OK    plotting alpha diversity (precomputed) - done
+#>                  -> elapsed: 0.04s
 ```
 
 ``` r
@@ -337,24 +337,24 @@ beta_dist <- compute_distance(
   pd_with_metadata,
   distance = "Jaccard"
 )
-#> [11:56:57] INFO  auto-detected `value_col = "exist"` from `ps`.
-#> [11:56:57] INFO  building abundance matrix from `ps` using `exist`.
-#> [11:56:57] INFO  building pivot spec (sample_id x peptide_id).
-#> [11:56:57] INFO  Collecting long table (sample_id, peptide_id, value).
+#> [10:41:40] INFO  auto-detected `value_col = "exist"` from `ps`.
+#> [10:41:40] INFO  building abundance matrix from `ps` using `exist`.
+#> [10:41:40] INFO  building pivot spec (sample_id x peptide_id).
+#> [10:41:40] INFO  Collecting long table (sample_id, peptide_id, value).
 #>                  -> compute_distance
-#> [11:56:57] INFO  Pivoting to wide abundance matrix in R.
+#> [10:41:40] INFO  Pivoting to wide abundance matrix in R.
 #>                  -> compute_distance
-#> [11:56:57] INFO  abundance matrix has 40 samples and 2225 features after
+#> [10:41:40] INFO  abundance matrix has 40 samples and 2225 features after
 #>                  preprocessing.
-#> [11:56:57] INFO  auto normalization selected -> using none
-#> [11:56:57] INFO  computing distance: jaccard
-#> [11:56:58] INFO  distance matrix computation complete.
+#> [10:41:40] INFO  auto normalization selected -> using none
+#> [10:41:40] INFO  computing distance: jaccard
+#> [10:41:41] INFO  distance matrix computation complete.
 
 pcoa <- compute_pcoa(beta_dist)
-#> [11:56:58] INFO  performing principal coordinates analysis
-#> [11:56:58] INFO  extracting sample coordinates.
-#> [11:56:58] INFO  summarizing eigenvalues and variance explained.
-#> [11:56:58] INFO  pcoa analysis complete.
+#> [10:41:41] INFO  performing principal coordinates analysis
+#> [10:41:41] INFO  extracting sample coordinates.
+#> [10:41:41] INFO  summarizing eigenvalues and variance explained.
+#> [10:41:41] INFO  pcoa analysis complete.
 
 # Add the treatment column to the coordinate dataframe in order to plot centroids later:
 pcoa$sample_coords <- pcoa$sample_coords %>%
@@ -370,14 +370,14 @@ permanova <- compute_permanova(
   group_col = "treatment",
   subject_col = "subject_id"
 )
-#> [11:56:58] INFO  preparing distance labels and metadata.
-#> [11:56:58] INFO  building metadata from `ps`.
-#> [11:56:58] INFO  filtering samples with missing grouping variables.
-#> [11:56:58] INFO  subsetting distance matrix to complete cases.
-#> [11:56:58] INFO  preparing global permanova model.
-#> [11:56:58] INFO  running global permanova
+#> [10:41:41] INFO  preparing distance labels and metadata.
+#> [10:41:41] INFO  building metadata from `ps`.
+#> [10:41:41] INFO  filtering samples with missing grouping variables.
+#> [10:41:41] INFO  subsetting distance matrix to complete cases.
+#> [10:41:41] INFO  preparing global permanova model.
+#> [10:41:41] INFO  running global permanova
 #>                    - model: d_resp ~ treatment
-#> [11:56:58] INFO  running pairwise permanova contrasts.
+#> [10:41:41] INFO  running pairwise permanova contrasts.
 
 permanova_string <- paste0(
   "PERMANOVA (", permanova$n_perm, " permutations):",
@@ -395,7 +395,7 @@ p_pcoa <- plot_pcoa(
   point_size = 4
 ) +
   labs(subtitle = permanova_string)
-#> [11:56:58] INFO  Plotting PCoA: n=40 | group_col=treatment | time_col=<none> |
+#> [10:41:41] INFO  Plotting PCoA: n=40 | group_col=treatment | time_col=<none> |
 #>                  centroid_by=group
 #>                  -> plot_pcoa
 ```
@@ -430,27 +430,27 @@ pop <- compute_pop(
   rank_cols = c("peptide_id", "species"),
   group_cols = "treatment"
 ) %>% tibble()
-#> [11:56:59] INFO  compute_pop
-#> [11:56:59] INFO  compute_pop
+#> [10:41:42] INFO  compute_pop
+#> [10:41:42] INFO  compute_pop
 #>                    - ranks : peptide_id, species
 #>                    - group_cols: treatment
 #>                    - exist_col : exist
 #>                    - pop_k_min : 1
 #>                    - paired : FALSE
-#> [11:56:59] INFO  ranks resolved
+#> [10:41:42] INFO  ranks resolved
 #>                    - available: peptide_id, species
-#> [11:57:00] INFO  computing cohort sizes and validating binary group_cols
-#> [11:57:00] INFO  computing presence per sample via k-of-n rule
-#> [11:57:00] INFO  counting present samples per feature (pop, unpaired)
-#> [11:57:00] INFO  building pairwise comparisons
-#> [11:57:02] OK    materialized; computing Fisher p-values
-#>                    - table: ph_pop_20261205_115700
-#> [11:57:04] OK    done (compute_pop, unpaired)
+#> [10:41:42] INFO  computing cohort sizes and validating binary group_cols
+#> [10:41:42] INFO  computing presence per sample via k-of-n rule
+#> [10:41:42] INFO  counting present samples per feature (pop, unpaired)
+#> [10:41:43] INFO  building pairwise comparisons
+#> [10:41:44] OK    materialized; computing Fisher p-values
+#>                    - table: ph_pop_20261207_104143
+#> [10:41:45] OK    done (compute_pop, unpaired)
 #>                    - rows : 2604
 #>                    - ranks : peptide_id, species
 #>                    - k_min : 1
-#> [11:57:04] OK    compute_pop - done
-#>                  -> elapsed: 4.581s
+#> [10:41:45] OK    compute_pop - done
+#>                  -> elapsed: 2.812s
 ```
 
 Since we have POP data for two different ranks, we can make two separate

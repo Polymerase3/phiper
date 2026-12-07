@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">phiper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.24</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,7 @@
     <li><a class="dropdown-item" href="../articles/beta-diversity.html">Beta Diversity Analysis in PhIP-seq</a></li>
     <li><a class="dropdown-item" href="../articles/pop-analysis.html">Prevalence of Presence (POP) Analysis in PhIP-seq</a></li>
     <li><a class="dropdown-item" href="../articles/delta-analysis.html">Delta Analysis in PhIP-seq</a></li>
+    <li><a class="dropdown-item" href="../articles/delta2-analysis.html">Sample-level Delta Analysis with compute_delta2()</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Peptide library</h6></li>
     <li><a class="dropdown-item" href="../articles/peptide-library.html">Agilent, Twist and Corona2 Library Metadata</a></li>
@@ -145,43 +146,43 @@ features ranked by that statistic.</li>
 (<code>T1</code>, <code>T2</code>) across 1 000 simulated peptides.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/load_example_data.html">load_example_data</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Constructing &lt;phip_data&gt; object</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Constructing &lt;phip_data&gt; object</span></span>
 <span><span class="co">#&gt;                  -&gt; create_data()</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Fetching peptide metadata library via get_peptide_library()</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Fetching peptide metadata library via get_peptide_library()</span></span>
 <span><span class="co">#&gt;                    - libraries: combined</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
 <span><span class="co">#&gt;                  -&gt; get_peptide_library(library = combined, force_refresh =</span></span>
 <span><span class="co">#&gt;                     FALSE)</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Opened DuckDB connection</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Opened DuckDB connection</span></span>
 <span><span class="co">#&gt;                    - cache dir:</span></span>
 <span><span class="co">#&gt;                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb</span></span>
 <span><span class="co">#&gt;                    - tables: peptide_meta_combined</span></span>
-<span><span class="co">#&gt; [11:50:15] OK    Using cached peptide_meta_combined (fast path)</span></span>
-<span><span class="co">#&gt; [11:50:15] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 0.055s</span></span>
-<span><span class="co">#&gt; [11:50:15] OK    Peptide metadata acquired</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Validating &lt;phip_data&gt;</span></span>
+<span><span class="co">#&gt; [10:37:00] OK    Using cached peptide_meta_combined (fast path)</span></span>
+<span><span class="co">#&gt; [10:37:00] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 0.039s</span></span>
+<span><span class="co">#&gt; [10:37:00] OK    Peptide metadata acquired</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Validating &lt;phip_data&gt;</span></span>
 <span><span class="co">#&gt;                  -&gt; validate_phip_data()</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Checking structural requirements (shape &amp; mandatory columns)</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Checking outcome family availability (exist / fold_change /</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Checking structural requirements (shape &amp; mandatory columns)</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Checking outcome family availability (exist / fold_change /</span></span>
 <span><span class="co">#&gt;                  raw_counts)</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Checking collisions with reserved names</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Checking collisions with reserved names</span></span>
 <span><span class="co">#&gt;                    - subject_id, sample_id, timepoint, peptide_id, exist,</span></span>
 <span><span class="co">#&gt;                      fold_change, counts_input, counts_hit</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Ensuring all columns are atomic (no list-cols)</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Checking key uniqueness</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Validating value ranges &amp; types for outcomes</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Assessing sparsity (NA/zero prevalence vs threshold)</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Ensuring all columns are atomic (no list-cols)</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Checking key uniqueness</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Validating value ranges &amp; types for outcomes</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Assessing sparsity (NA/zero prevalence vs threshold)</span></span>
 <span><span class="co">#&gt;                    - warn threshold: 50%</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Checking peptide_id coverage against peptide_library</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Checking full grid completeness (peptide * sample)</span></span>
-<span><span class="co">#&gt; [11:50:15] INFO  Counts table is not a full peptide * sample grid</span></span>
+<span><span class="co">#&gt; [10:37:00] INFO  Checking peptide_id coverage against peptide_library</span></span>
+<span><span class="co">#&gt; [10:37:01] INFO  Checking full grid completeness (peptide * sample)</span></span>
+<span><span class="co">#&gt; [10:37:01] INFO  Counts table is not a full peptide * sample grid</span></span>
 <span><span class="co">#&gt;                    - observed rows: 80000</span></span>
 <span><span class="co">#&gt;                    - expected rows: 156000</span></span>
-<span><span class="co">#&gt; [11:50:15] OK    Validating &lt;phip_data&gt; - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 0.409s</span></span>
-<span><span class="co">#&gt; [11:50:15] OK    Constructing &lt;phip_data&gt; object - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 0.504s</span></span>
+<span><span class="co">#&gt; [10:37:01] OK    Validating &lt;phip_data&gt; - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 0.315s</span></span>
+<span><span class="co">#&gt; [10:37:01] OK    Constructing &lt;phip_data&gt; object - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 0.383s</span></span>
 <span><span class="va">pd</span></span>
 <span><span class="co">#&gt; ── &lt;phip_data&gt; ───────────────────────────────────────────────────────────────── </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -237,27 +238,27 @@ group-level prevalence table first:</p>
 <span>  rank_cols  <span class="op">=</span> <span class="st">"peptide_id"</span>,</span>
 <span>  group_cols <span class="op">=</span> <span class="st">"group"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:50:16] INFO  compute_pop</span></span>
-<span><span class="co">#&gt; [11:50:16] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:37:01] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:37:01] INFO  compute_pop</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - group_cols: group</span></span>
 <span><span class="co">#&gt;                    - exist_col : exist</span></span>
 <span><span class="co">#&gt;                    - pop_k_min : 1</span></span>
 <span><span class="co">#&gt;                    - paired : FALSE</span></span>
-<span><span class="co">#&gt; [11:50:16] INFO  ranks resolved</span></span>
+<span><span class="co">#&gt; [10:37:01] INFO  ranks resolved</span></span>
 <span><span class="co">#&gt;                    - available: peptide_id</span></span>
-<span><span class="co">#&gt; [11:50:16] INFO  computing cohort sizes and validating binary group_cols</span></span>
-<span><span class="co">#&gt; [11:50:16] INFO  computing presence per sample via k-of-n rule</span></span>
-<span><span class="co">#&gt; [11:50:16] INFO  counting present samples per feature (pop, unpaired)</span></span>
-<span><span class="co">#&gt; [11:50:16] INFO  building pairwise comparisons</span></span>
-<span><span class="co">#&gt; [11:50:17] OK    materialized; computing Fisher p-values</span></span>
-<span><span class="co">#&gt;                    - table: ph_pop_20261205_115016</span></span>
-<span><span class="co">#&gt; [11:50:18] OK    done (compute_pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:37:01] INFO  computing cohort sizes and validating binary group_cols</span></span>
+<span><span class="co">#&gt; [10:37:01] INFO  computing presence per sample via k-of-n rule</span></span>
+<span><span class="co">#&gt; [10:37:01] INFO  counting present samples per feature (pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:37:01] INFO  building pairwise comparisons</span></span>
+<span><span class="co">#&gt; [10:37:02] OK    materialized; computing Fisher p-values</span></span>
+<span><span class="co">#&gt;                    - table: ph_pop_20261207_103701</span></span>
+<span><span class="co">#&gt; [10:37:02] OK    done (compute_pop, unpaired)</span></span>
 <span><span class="co">#&gt;                    - rows : 1950</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - k_min : 1</span></span>
-<span><span class="co">#&gt; [11:50:18] OK    compute_pop - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 2.568s</span></span>
+<span><span class="co">#&gt; [10:37:02] OK    compute_pop - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 1.52s</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pop_group</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         rank        feature group_col group1 n1 N1 prop1 percent1 group2 n2 N2</span></span>
 <span><span class="co">#&gt; 1 peptide_id agilent_100642     group      A  0 38     0        0      B  8 42</span></span>
@@ -313,7 +314,7 @@ returns.</p>
 <span>  group_pair_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>,</span>
 <span>  group_labels      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Group A"</span>, <span class="st">"Group B"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:50:18] INFO  Preparing delta prevalence plot.</span></span></code></pre></div>
+<span><span class="co">#&gt; [10:37:02] INFO  Preparing delta prevalence plot.</span></span></code></pre></div>
 <p><img src="delta-analysis_files/figure-html/deltaplot-basic-1.png" class="r-plt" alt="" width="672"></p>
 <p>Use <code>group_pair_values</code> to select a specific contrast when
 the table contains more than one pair. <code>group_labels</code>
@@ -333,7 +334,7 @@ Lower values produce smoother curves; set
 <span>  point_alpha        <span class="op">=</span> <span class="fl">0.15</span>,</span>
 <span>  point_size         <span class="op">=</span> <span class="fl">0.4</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:50:20] INFO  Preparing delta prevalence plot.</span></span></code></pre></div>
+<span><span class="co">#&gt; [10:37:03] INFO  Preparing delta prevalence plot.</span></span></code></pre></div>
 <p><img src="delta-analysis_files/figure-html/deltaplot-smooth-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level4">
@@ -349,7 +350,7 @@ Lower values produce smoother curves; set
 <span>  point_alpha         <span class="op">=</span> <span class="fl">0.20</span>,</span>
 <span>  arrow_color         <span class="op">=</span> <span class="st">"steelblue"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:50:20] INFO  Preparing delta prevalence plot.</span></span></code></pre></div>
+<span><span class="co">#&gt; [10:37:04] INFO  Preparing delta prevalence plot.</span></span></code></pre></div>
 <p><img src="delta-analysis_files/figure-html/deltaplot-custom-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 </div>
@@ -765,40 +766,40 @@ peptide IDs belong to. Peptides of the protein that are missing from the
 are drawn at 0%.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pop_t1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_pop.html">compute_pop</a></span><span class="op">(</span><span class="va">pd_t1</span>, rank_cols <span class="op">=</span> <span class="st">"peptide_id"</span>, group_cols <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:55:48] INFO  compute_pop</span></span>
-<span><span class="co">#&gt; [11:55:48] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:40:44] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:40:44] INFO  compute_pop</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - group_cols: group</span></span>
 <span><span class="co">#&gt;                    - exist_col : exist</span></span>
 <span><span class="co">#&gt;                    - pop_k_min : 1</span></span>
 <span><span class="co">#&gt;                    - paired : FALSE</span></span>
-<span><span class="co">#&gt; [11:55:48] INFO  ranks resolved</span></span>
+<span><span class="co">#&gt; [10:40:44] INFO  ranks resolved</span></span>
 <span><span class="co">#&gt;                    - available: peptide_id</span></span>
-<span><span class="co">#&gt; [11:55:48] INFO  computing cohort sizes and validating binary group_cols</span></span>
-<span><span class="co">#&gt; [11:55:48] INFO  computing presence per sample via k-of-n rule</span></span>
-<span><span class="co">#&gt; [11:55:48] INFO  counting present samples per feature (pop, unpaired)</span></span>
-<span><span class="co">#&gt; [11:55:49] INFO  building pairwise comparisons</span></span>
-<span><span class="co">#&gt; [11:55:50] OK    materialized; computing Fisher p-values</span></span>
-<span><span class="co">#&gt;                    - table: ph_pop_20261205_115549</span></span>
-<span><span class="co">#&gt; [11:55:50] OK    done (compute_pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:40:44] INFO  computing cohort sizes and validating binary group_cols</span></span>
+<span><span class="co">#&gt; [10:40:44] INFO  computing presence per sample via k-of-n rule</span></span>
+<span><span class="co">#&gt; [10:40:44] INFO  counting present samples per feature (pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:40:44] INFO  building pairwise comparisons</span></span>
+<span><span class="co">#&gt; [10:40:45] OK    materialized; computing Fisher p-values</span></span>
+<span><span class="co">#&gt;                    - table: ph_pop_20261207_104044</span></span>
+<span><span class="co">#&gt; [10:40:45] OK    done (compute_pop, unpaired)</span></span>
 <span><span class="co">#&gt;                    - rows : 1950</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - k_min : 1</span></span>
-<span><span class="co">#&gt; [11:55:50] OK    compute_pop - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 2.254s</span></span>
+<span><span class="co">#&gt; [10:40:45] OK    compute_pop - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 1.5s</span></span>
 <span></span>
 <span><span class="va">proteins</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"protseq_9788"</span>, <span class="st">"protseq_25936"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/profile_plot.html">profile_plot</a></span><span class="op">(</span><span class="va">pop_t1</span>, proteins <span class="op">=</span> <span class="va">proteins</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:55:50] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
+<span><span class="co">#&gt; [10:40:45] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
 <span><span class="co">#&gt;                  -&gt; get_peptide_library(library = combined, force_refresh =</span></span>
 <span><span class="co">#&gt;                     FALSE)</span></span>
-<span><span class="co">#&gt; [11:55:50] INFO  Opened DuckDB connection</span></span>
+<span><span class="co">#&gt; [10:40:45] INFO  Opened DuckDB connection</span></span>
 <span><span class="co">#&gt;                    - cache dir:</span></span>
 <span><span class="co">#&gt;                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb</span></span>
 <span><span class="co">#&gt;                    - tables: peptide_meta_combined</span></span>
-<span><span class="co">#&gt; [11:55:50] OK    Using cached peptide_meta_combined (fast path)</span></span>
-<span><span class="co">#&gt; [11:55:50] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 0.037s</span></span></code></pre></div>
+<span><span class="co">#&gt; [10:40:45] OK    Using cached peptide_meta_combined (fast path)</span></span>
+<span><span class="co">#&gt; [10:40:45] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 0.031s</span></span></code></pre></div>
 <p><img src="delta-analysis_files/figure-html/profile-plot-1.png" class="r-plt" alt="" width="672"></p>
 <p>With <code>show_overlap = TRUE</code> (the default), a shaded band
 marks the longest run of overlapping hit peptides per protein, group
@@ -816,38 +817,38 @@ prevalence by patient group and by timepoint, over both timepoints:</p>
 <span>  rank_cols  <span class="op">=</span> <span class="st">"peptide_id"</span>,</span>
 <span>  group_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"timepoint"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:55:51] INFO  compute_pop</span></span>
-<span><span class="co">#&gt; [11:55:51] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:40:46] INFO  compute_pop</span></span>
+<span><span class="co">#&gt; [10:40:46] INFO  compute_pop</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - group_cols: group, timepoint</span></span>
 <span><span class="co">#&gt;                    - exist_col : exist</span></span>
 <span><span class="co">#&gt;                    - pop_k_min : 1</span></span>
 <span><span class="co">#&gt;                    - paired : FALSE</span></span>
-<span><span class="co">#&gt; [11:55:51] INFO  ranks resolved</span></span>
+<span><span class="co">#&gt; [10:40:46] INFO  ranks resolved</span></span>
 <span><span class="co">#&gt;                    - available: peptide_id</span></span>
-<span><span class="co">#&gt; [11:55:51] INFO  computing cohort sizes and validating binary group_cols</span></span>
-<span><span class="co">#&gt; [11:55:52] INFO  computing presence per sample via k-of-n rule</span></span>
-<span><span class="co">#&gt; [11:55:52] INFO  counting present samples per feature (pop, unpaired)</span></span>
-<span><span class="co">#&gt; [11:55:52] INFO  building pairwise comparisons</span></span>
-<span><span class="co">#&gt; [11:55:54] OK    materialized; computing Fisher p-values</span></span>
-<span><span class="co">#&gt;                    - table: ph_pop_20261205_115552</span></span>
-<span><span class="co">#&gt; [11:55:55] OK    done (compute_pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:40:46] INFO  computing cohort sizes and validating binary group_cols</span></span>
+<span><span class="co">#&gt; [10:40:46] INFO  computing presence per sample via k-of-n rule</span></span>
+<span><span class="co">#&gt; [10:40:46] INFO  counting present samples per feature (pop, unpaired)</span></span>
+<span><span class="co">#&gt; [10:40:46] INFO  building pairwise comparisons</span></span>
+<span><span class="co">#&gt; [10:40:47] OK    materialized; computing Fisher p-values</span></span>
+<span><span class="co">#&gt;                    - table: ph_pop_20261207_104046</span></span>
+<span><span class="co">#&gt; [10:40:48] OK    done (compute_pop, unpaired)</span></span>
 <span><span class="co">#&gt;                    - rows : 3900</span></span>
 <span><span class="co">#&gt;                    - ranks : peptide_id</span></span>
 <span><span class="co">#&gt;                    - k_min : 1</span></span>
-<span><span class="co">#&gt; [11:55:55] OK    compute_pop - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 4.149s</span></span>
+<span><span class="co">#&gt; [10:40:48] OK    compute_pop - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 2.585s</span></span>
 <span><span class="fu"><a href="../reference/profile_plot.html">profile_plot</a></span><span class="op">(</span><span class="va">pop_two</span>, proteins <span class="op">=</span> <span class="va">proteins</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:55:55] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
+<span><span class="co">#&gt; [10:40:48] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
 <span><span class="co">#&gt;                  -&gt; get_peptide_library(library = combined, force_refresh =</span></span>
 <span><span class="co">#&gt;                     FALSE)</span></span>
-<span><span class="co">#&gt; [11:55:55] INFO  Opened DuckDB connection</span></span>
+<span><span class="co">#&gt; [10:40:48] INFO  Opened DuckDB connection</span></span>
 <span><span class="co">#&gt;                    - cache dir:</span></span>
 <span><span class="co">#&gt;                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb</span></span>
 <span><span class="co">#&gt;                    - tables: peptide_meta_combined</span></span>
-<span><span class="co">#&gt; [11:55:55] OK    Using cached peptide_meta_combined (fast path)</span></span>
-<span><span class="co">#&gt; [11:55:55] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 0.031s</span></span></code></pre></div>
+<span><span class="co">#&gt; [10:40:48] OK    Using cached peptide_meta_combined (fast path)</span></span>
+<span><span class="co">#&gt; [10:40:48] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 0.029s</span></span></code></pre></div>
 <p><img src="delta-analysis_files/figure-html/profile-plot-groups-1.png" class="r-plt" alt="" width="672"></p>
 <p>Names of <code>proteins</code> and <code>groups</code> are used as
 panel titles and legend labels. <code>delta_tbl</code> adds the
@@ -862,16 +863,16 @@ at the protein level, to the panel titles:</p>
 <span>  rank_feature_keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>protein_seq_id <span class="op">=</span> <span class="va">proteins</span><span class="op">)</span>,</span>
 <span>  B_permutations    <span class="op">=</span> <span class="fl">2000L</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:55:56] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
+<span><span class="co">#&gt; [10:40:49] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
 <span><span class="co">#&gt;                  -&gt; get_peptide_library(library = combined, force_refresh =</span></span>
 <span><span class="co">#&gt;                     FALSE)</span></span>
-<span><span class="co">#&gt; [11:55:56] INFO  Opened DuckDB connection</span></span>
+<span><span class="co">#&gt; [10:40:49] INFO  Opened DuckDB connection</span></span>
 <span><span class="co">#&gt;                    - cache dir:</span></span>
 <span><span class="co">#&gt;                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb</span></span>
 <span><span class="co">#&gt;                    - tables: peptide_meta_combined</span></span>
-<span><span class="co">#&gt; [11:55:56] OK    Using cached peptide_meta_combined (fast path)</span></span>
-<span><span class="co">#&gt; [11:55:56] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 0.032s</span></span>
+<span><span class="co">#&gt; [10:40:49] OK    Using cached peptide_meta_combined (fast path)</span></span>
+<span><span class="co">#&gt; [10:40:49] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 0.035s</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/profile_plot.html">profile_plot</a></span><span class="op">(</span></span>
 <span>  <span class="va">pop_t1</span>,</span>
@@ -880,16 +881,16 @@ at the protein level, to the panel titles:</p>
 <span>  delta_tbl <span class="op">=</span> <span class="va">delta_protein</span>,</span>
 <span>  ncol      <span class="op">=</span> <span class="fl">2</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; [11:55:56] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
+<span><span class="co">#&gt; [10:40:49] INFO  Retrieving peptide metadata into DuckDB cache</span></span>
 <span><span class="co">#&gt;                  -&gt; get_peptide_library(library = combined, force_refresh =</span></span>
 <span><span class="co">#&gt;                     FALSE)</span></span>
-<span><span class="co">#&gt; [11:55:56] INFO  Opened DuckDB connection</span></span>
+<span><span class="co">#&gt; [10:40:49] INFO  Opened DuckDB connection</span></span>
 <span><span class="co">#&gt;                    - cache dir:</span></span>
 <span><span class="co">#&gt;                      /home/runner/.cache/R/phiperio/peptide_meta/phip_cache.duckdb</span></span>
 <span><span class="co">#&gt;                    - tables: peptide_meta_combined</span></span>
-<span><span class="co">#&gt; [11:55:56] OK    Using cached peptide_meta_combined (fast path)</span></span>
-<span><span class="co">#&gt; [11:55:56] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
-<span><span class="co">#&gt;                  -&gt; elapsed: 0.033s</span></span></code></pre></div>
+<span><span class="co">#&gt; [10:40:49] OK    Using cached peptide_meta_combined (fast path)</span></span>
+<span><span class="co">#&gt; [10:40:49] OK    Retrieving peptide metadata into DuckDB cache - done</span></span>
+<span><span class="co">#&gt;                  -&gt; elapsed: 0.03s</span></span></code></pre></div>
 <p><img src="delta-analysis_files/figure-html/profile-plot-delta-1.png" class="r-plt" alt="" width="672"></p>
 <hr>
 </div>
@@ -964,10 +965,10 @@ at the protein level, to the panel titles:</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] phiper_0.4.24</span></span>
+<span><span class="co">#&gt; [1] phiper_0.5.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
-<span><span class="co">#&gt;  [1] sass_0.5.0          utf8_1.2.6          future_1.82.0      </span></span>
+<span><span class="co">#&gt;  [1] sass_0.5.0          utf8_1.2.6          future_1.83.0      </span></span>
 <span><span class="co">#&gt;  [4] generics_0.1.4      tidyr_1.3.2         lattice_0.23-1     </span></span>
 <span><span class="co">#&gt;  [7] listenv_1.1.0       digest_0.6.39       magrittr_2.0.5     </span></span>
 <span><span class="co">#&gt; [10] evaluate_1.0.5      grid_4.6.2          RColorBrewer_1.1-3 </span></span>
@@ -989,7 +990,7 @@ at the protein level, to the panel titles:</p>
 <span><span class="co">#&gt; [58] xfun_0.63           tibble_3.3.1        tidyselect_1.2.1   </span></span>
 <span><span class="co">#&gt; [61] knitr_1.52          farver_2.1.2        nlme_3.1-171       </span></span>
 <span><span class="co">#&gt; [64] htmltools_0.5.9     labeling_0.4.3      rmarkdown_2.32     </span></span>
-<span><span class="co">#&gt; [67] compiler_4.6.2      S7_1.0.0</span></span></code></pre></div>
+<span><span class="co">#&gt; [67] compiler_4.6.2      S7_1.0.1</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
