@@ -23,17 +23,29 @@
 #' the number of samples per subject does not act as a hidden covariate.
 #'
 #' @details
-#' **Values.** `value_col` holds 0/1 presence or the probability that a
-#' peptide is a hit in a sample; the type is read from the values (every
-#' nonzero value 1: presence; all in \eqn{(0, 1]}: probabilities). With
+#' **Values.** `value_col` holds 0/1 presence, the probability that a
+#' peptide is a hit in a sample, or counts (e.g. CPM from [add_cpm()]); the
+#' type is read from the values (every nonzero value 1: presence; all in
+#' \eqn{(0, 1]}: probabilities; any above 1: counts). With
 #' probabilities every quantity below takes the probability in place of the
 #' 0/1 value: a subject's positivity is the mean probability over its samples,
 #' the pooled prevalence (strata, `se_invvar` weights) is the mean
 #' probability, the `n_eff_sqrt` weight is the square root of the expected
 #' number of positive samples, and the effect sizes and `$peptides` are
 #' differences and means of probabilities. The statistics keep their exact
-#' permutation moments, which use the values' sums of squares. Values above 1
-#' (e.g. counts) are not supported yet.
+#' permutation moments, which use the values' sums of squares.
+#'
+#' With counts the same quantities are means: the group term and the pairs
+#' test the difference in mean count (e.g. mean CPM) between levels, and
+#' `$peptides` and the effect sizes are mean counts and their differences.
+#' Counts are skewed and their spread grows with the mean, so the group term
+#' and the pairs are studentised per draw by each level's own sum of squared
+#' residuals (a heteroscedasticity-consistent variance) instead of the pooled
+#' permutation variance; the p-values stay permutation p-values. The time and
+#' interaction terms already use per-subject and per-group variances and are
+#' unchanged. Peptides are pooled with equal weights and without prevalence
+#' strata (`weight_mode = "equal"`, `strat_bins = 0`, `rho_by_stratum =
+#' FALSE`, with a warning when other values were given).
 #'
 #' **Per-peptide statistic.** Each term is a score statistic standardised by
 #' its exact permutation moments:
@@ -151,8 +163,8 @@
 #'   as in [compute_delta()].
 #' @param group_cols Character vector of between-subject grouping columns; each
 #'   is tested separately.
-#' @param value_col Name of the value column: 0/1 presence or probabilities
-#'   in \[0, 1\] (see Details). Default `"exist"`.
+#' @param value_col Name of the value column: 0/1 presence, probabilities
+#'   in \[0, 1\] or non-negative counts (see Details). Default `"exist"`.
 #' @param subject_col,sample_col Names of the subject and sample ID columns.
 #' @param time_col Optional timepoint column. `NULL` tests the group term only.
 #' @param group_type,time_type `"auto"` (see Details), `"binary"`, `"multi"`;
@@ -215,11 +227,13 @@
 #' - `peptides` (with `return_peptides = TRUE`): one row per
 #'   `(group_col, peptide_id, factor, level)`, with `factor` `"group"` or
 #'   `"time"`, the `prevalence` at that level (group: mean over subjects of
-#'   their share of positive samples; time: share of positive samples),
+#'   their share of positive samples; time: share of positive samples; with
+#'   probabilities or counts the same means of the values),
 #'   `prevalence_adj` (group levels inverse-propensity weighted as for
 #'   `max_delta_adj`; time levels as `prevalence`) and `n` (subjects or
 #'   samples at the level). Peptides are those of the strata tested.
-#' - `meta`: the call, `value_type` (`"binary"` or `"probability"`),
+#' - `meta`: the call, `value_col`, `value_type` (`"binary"`,
+#'   `"probability"` or `"count"`),
 #'   `B_permutations`, `standardize`, and per `group_col`
 #'   the design, the
 #'   propensity and time-propensity diagnostics, the dropout diagnostics, the
@@ -309,6 +323,10 @@ compute_delta2 <- function(
   }
   chk::chk_flag(pairwise)
   chk::chk_flag(rho_by_stratum)
+  # pooling arguments given by the caller (counts override them)
+  pool_given <- c(
+    weight_mode = !missing(weight_mode), strat_bins = !missing(strat_bins)
+  )
   chk::chk_whole_number(min_samples_per_subject)
   chk::chk_number(B_permutations)
   chk::chk_true(B_permutations >= 100)
@@ -364,6 +382,27 @@ compute_delta2 <- function(
   peptides_order <- prep$peptides_order
   samples_meta <- prep$samples_meta
   sample_subject <- prep$sample_subject
+
+  # counts: equal peptide weights and no prevalence strata (p0 is a mean CPM)
+  if (prep$value_type == "count") {
+    ignored <- c(
+      weight_mode = pool_given[["weight_mode"]] && weight_mode != "equal",
+      strat_bins = pool_given[["strat_bins"]] && !identical(strat_bins, 0),
+      rho_by_stratum = rho_by_stratum
+    )
+    if (any(ignored)) {
+      .ph_warn(
+        sprintf(
+          "%s holds counts: equal peptide weights, no prevalence strata.",
+          value_col
+        ),
+        bullets = paste("- ignored:", names(ignored)[ignored])
+      )
+    }
+    weight_mode <- "equal"
+    strat_bins <- 0
+    rho_by_stratum <- FALSE
+  }
 
   # --- 2) Rank/feature map (shared with compute_delta) ------------------------
   rank_map_long <- .ph_delta_rank_map(
@@ -642,7 +681,8 @@ compute_delta2 <- function(
       strat_bins = strat_bins, winsor_z = winsor_z,
       min_m_eff = as.numeric(min_m_eff), covariates = ct$covariates,
       standardize = standardize, values = prep$values,
-      value_offsets = prep$value_offsets
+      value_offsets = prep$value_offsets,
+      robust = prep$value_type == "count"
     )
     if (isTRUE(res$skipped)) {
       return(NULL)
@@ -715,6 +755,7 @@ compute_delta2 <- function(
     c(out, list(
       meta = list(
         call = call,
+        value_col = value_col,
         value_type = prep$value_type,
         B_permutations = B,
         standardize = standardize,
@@ -948,15 +989,15 @@ print.delta2_result <- function(x, ...) {
 
 #' @title Internal helper: .ph_delta2_prepare
 #' @description Build the sample-level presence bitset (with the values of
-#'   its set bits for probabilities) and the index vectors that map samples to
-#'   subjects, timepoints and group levels.
+#'   its set bits for probabilities and counts) and the index vectors that map
+#'   samples to subjects, timepoints and group levels.
 #'
 #' @param x A `phip_data` object or a data frame in long format with columns
 #'   `sample_id`, `subject_id`, `peptide_id`, `value_col`, `group_cols` and,
 #'   if given, `time_col`.
 #' @param group_cols Character vector of grouping columns.
-#' @param value_col Name of the value column: 0/1 presence or probabilities in
-#'   \[0, 1\]. Default `"exist"`.
+#' @param value_col Name of the value column: 0/1 presence, probabilities in
+#'   \[0, 1\] or non-negative counts. Default `"exist"`.
 #' @param time_col Optional name of the timepoint column. If `NULL`, every
 #'   sample gets the single timepoint level 1.
 #' @param subject_col,sample_col Names of the subject and sample ID columns;
@@ -984,11 +1025,11 @@ print.delta2_result <- function(x, ...) {
 #'   - `bitset_raw`, `bitset_m`, `bitset_words`: packed 64-bit bitset of the
 #'     nonzero values, `bitset_m` peptide columns with `bitset_words` words
 #'     each, as returned by `build_bitset_unpaired()`.
-#'   - `value_type`: `"binary"` (every nonzero value is 1) or
-#'     `"probability"`.
-#'   - `values`, `value_offsets`: for probabilities, the values of the set
-#'     bits, column after column in row order, and the offset of each column
-#'     in `values` (`bitset_m + 1` entries); `NULL` for 0/1.
+#'   - `value_type`: `"binary"` (every nonzero value is 1), `"probability"`
+#'     (all in \eqn{(0, 1]}) or `"count"` (any above 1).
+#'   - `values`, `value_offsets`: for probabilities and counts, the values of
+#'     the set bits, column after column in row order, and the offset of each
+#'     column in `values` (`bitset_m + 1` entries); `NULL` for 0/1.
 #' @keywords internal
 .ph_delta2_prepare <- function(x, group_cols, value_col = "exist",
                                time_col = NULL, subject_col = "subject_id",
@@ -1112,14 +1153,13 @@ print.delta2_result <- function(x, ...) {
   if (!is.numeric(v) || any(!is.finite(v)) || any(v < 0)) {
     .ph_abort(sprintf("%s must hold finite, non-negative numbers.", value_col))
   }
-  if (any(v > 1)) {
-    .ph_abort(sprintf(
-      "%s has values above 1 (counts?); only 0/1 and probabilities in [0, 1]
-      are supported so far.",
-      value_col
-    ))
+  value_type <- if (all(v == 1)) {
+    "binary"
+  } else if (all(v <= 1)) {
+    "probability"
+  } else {
+    "count"
   }
-  value_type <- if (all(v == 1)) "binary" else "probability"
   if (value_type == "binary") {
     pos_pairs <- dplyr::distinct(pos_pairs, sample_id, peptide_id)
   } else if (anyDuplicated(pos_pairs[c("sample_id", "peptide_id")])) {
@@ -1142,7 +1182,7 @@ print.delta2_result <- function(x, ...) {
 
   # the set bits' values, column after column in row order
   values <- value_offsets <- NULL
-  if (value_type == "probability") {
+  if (value_type != "binary") {
     values <- as.numeric(pos_pairs$value[order(pep_index, samp_index)])
     value_offsets <- c(0, cumsum(as.numeric(lengths(hits_by_peptide))))
   }

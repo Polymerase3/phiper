@@ -288,6 +288,9 @@ struct LabShared {
 
 struct Stratum {
   bool do_group = false, do_time = false, do_inter = false, residualize = true;
+  // group and pairs studentised per draw (HC: each level's own sum of
+  // squared residuals) instead of by the pooled permutation variance
+  bool robust = false;
   int K = 1, T = 1, N = 0, m = 0, Lg = 1, Lt = 1, LL = 1, Lg2 = 1, Lr = 1,
       LR = 1, P = 0, p = 1, R = 1, N_I = 0;
   Vec Gd, Xd, Cg, Ct;
@@ -315,7 +318,7 @@ struct Stratum {
   Vec d_group, d_group_adj, d_time, d_inter, d_inter_adj, d_pair, d_pair_adj;
 
   // scratch
-  Vec A1, A2, A1Z, A3Z, U, SDr, DAD, RS, Sred, Vred, rred, tmp, al, Mk, MS;
+  Vec A1, A2, A1Z, A3Z, U, SDr, DAD, RS, Sred, Vred, rred, tmp, al, Mk, MS, Vg;
 
   void setup(const IntegerVector& sample_rows, const IntegerVector& sample_subject,
              const IntegerVector& group_code, const IntegerVector& time_code,
@@ -504,6 +507,7 @@ struct Stratum {
     al.assign(p, 0.0);
     Mk.assign((size_t)Lg2 * Lr * Lr, 0.0);
     MS.assign((size_t)Lg2 * Lr * Lr, 0.0);
+    Vg.assign((size_t)Lg * Lg, 0.0);
   }
 
   // per-peptide fixed quantities from the observed data, and effect sizes
@@ -692,8 +696,11 @@ struct Stratum {
 
   void shared(const int* lab, LabShared& sh) const {
     if (do_group || P > 0) {
+      // per-level sum w^2 Z Z': the pairs' variance, and every level's
+      // sum of squared residuals for the robust group term
+      const bool w2 = P > 0 || robust;
       sh.WZ.assign((size_t)R * K * p, 0.0);
-      if (P > 0) sh.W2ZZ.assign((size_t)R * K * p * p, 0.0);
+      if (w2) sh.W2ZZ.assign((size_t)R * K * p * p, 0.0);
       Vec WZZ(P > 0 ? (size_t)R * K * p * p : 0, 0.0);
       for (int r = 0; r < R; ++r)
         for (int i = 0; i < N; ++i) {
@@ -702,12 +709,12 @@ struct Stratum {
           const size_t k = lab[i];
           double* wz = &sh.WZ[((size_t)r * K + k) * p];
           for (int a = 0; a < p; ++a) wz[a] += w * zi[a];
-          if (P == 0) continue;
-          double* wzz = &WZZ[((size_t)r * K + k) * p * p];
+          if (!w2) continue;
+          double* wzz = P > 0 ? &WZZ[((size_t)r * K + k) * p * p] : nullptr;
           double* w2zz = &sh.W2ZZ[((size_t)r * K + k) * p * p];
           for (int a = 0; a < p; ++a)
             for (int b = 0; b < p; ++b) {
-              wzz[a * p + b] += w * zi[a] * zi[b];
+              if (wzz) wzz[a * p + b] += w * zi[a] * zi[b];
               w2zz[a * p + b] += w * w * zi[a] * zi[b];
             }
         }
@@ -804,7 +811,7 @@ struct Stratum {
       if (do_group || P > 0) {
         std::fill(A1.begin(), A1.end(), 0.0);
         std::fill(A2.begin(), A2.end(), 0.0);
-        if (P > 0) {
+        if (P > 0 || robust) {
           std::fill(A1Z.begin(), A1Z.end(), 0.0);
           std::fill(A3Z.begin(), A3Z.end(), 0.0);
         }
@@ -813,7 +820,7 @@ struct Stratum {
           const double v = csr_v[e];
           A1[k] += v;
           A2[k] += v * v;
-          if (P == 0) continue;
+          if (P == 0 && !robust) continue;
           const double* zi = &Z[(size_t)i * p];
           for (int a = 0; a < p; ++a) {
             A1Z[(size_t)k * p + a] += v * zi[a];
@@ -834,13 +841,17 @@ struct Stratum {
           }
           U[l] = s;
         }
-        for (int a = 0; a < Lg; ++a) {
-          double z = 0.0;
-          if (g_ok[j]) {
-            for (int b = 0; b < Lg; ++b) z += Wg_b[a * Lg + b] * U[b];
-            z /= std::sqrt(SS[j]);
+        if (robust) {
+          group_robust(j, sh, r_group);
+        } else {
+          for (int a = 0; a < Lg; ++a) {
+            double z = 0.0;
+            if (g_ok[j]) {
+              for (int b = 0; b < Lg; ++b) z += Wg_b[a * Lg + b] * U[b];
+              z /= std::sqrt(SS[j]);
+            }
+            r_group[(size_t)a * m + j] = z;
           }
-          r_group[(size_t)a * m + j] = z;
         }
       }
       // pairs: the group statistic refitted on the pair's own subjects
@@ -863,12 +874,64 @@ struct Stratum {
           const double s2 = A2[a] + A2[b];
           const double ss = s2 - 2.0 * a3 + aWa;
           if (ss > 1e-12 * (s2 + aWa)) {
-            z = (A1[b] - fitb) / std::sqrt(na * nb / (Nab * (Nab - 1.0)) * ss);
+            if (robust) {
+              // HC: each level's own sum of squared residuals,
+              // Var = (nb / Nab)^2 Q_a + (na / Nab)^2 Q_b
+              const double Qa = level_ss(A2[a], &A3Z[(size_t)a * p], w2a, al.data());
+              const double Qb = level_ss(A2[b], &A3Z[(size_t)b * p], w2b, al.data());
+              const double V = (nb * nb * Qa + na * na * Qb) / (Nab * Nab);
+              if (V > 0.0) z = (A1[b] - fitb) / std::sqrt(V);
+            } else {
+              z = (A1[b] - fitb) / std::sqrt(na * nb / (Nab * (Nab - 1.0)) * ss);
+            }
           }
         }
         z_pair[(size_t)q * m + j] = z;
       }
       if (do_inter) interaction(j, lab, sh, r_inter, dI);
+    }
+  }
+
+  // sum of squared residuals u_i = w_i (ybar_i - Z_i' a) over a level, from
+  // its sums: sum v^2 - 2 a' sum w v Z + a' (sum w^2 Z Z') a (>= 0)
+  double level_ss(double a2, const double* a3z, const double* w2zz, const double* a) const {
+    double a3 = 0.0;
+    for (int c = 0; c < p; ++c) a3 += a[c] * a3z[c];
+    return std::max(a2 - 2.0 * a3 + quad(w2zz, p, a), 0.0);
+  }
+
+  // Robust group term of peptide j from U (filled by between()): HC variance
+  // V = sum_k c_k c_k' Q_k, c_k = G_k - gbar, Q_k the level's sum of squared
+  // residuals under the null fit, and r = V^{-1/2} U
+  void group_robust(int j, const LabShared& sh, Vec& r_group) {
+    const int r = rho_of[j];
+    const double* aj = &alpha[(size_t)j * p];
+    std::fill(Vg.begin(), Vg.end(), 0.0);
+    double cmax = 0.0;
+    for (int k = 0; k < K; ++k) {
+      const double Qk = level_ss(A2[k], &A3Z[(size_t)k * p],
+                                 &sh.W2ZZ[((size_t)r * K + k) * p * p], aj);
+      double c2 = 0.0;
+      for (int a = 0; a < Lg; ++a) {
+        const double ca = Gd[(size_t)k * Lg + a] - gbar_b[a];
+        c2 += ca * ca;
+        for (int b = 0; b < Lg; ++b) Vg[a * Lg + b] += ca * (Gd[(size_t)k * Lg + b] - gbar_b[b]) * Qk;
+      }
+      cmax = std::max(cmax, c2);
+    }
+    // V counts as zero against the peptide's total sum of squares
+    const double scale = SS[j] * cmax;
+    if (!g_ok[j]) {
+      for (int a = 0; a < Lg; ++a) r_group[(size_t)a * m + j] = 0.0;
+    } else if (Lg == 1) {
+      r_group[j] = Vg[0] > 1e-10 * scale ? U[0] / std::sqrt(Vg[0]) : 0.0;
+    } else {
+      const Vec W = psd_pinv_pow(Vg, Lg, -0.5, scale);
+      for (int a = 0; a < Lg; ++a) {
+        double z = 0.0;
+        for (int b = 0; b < Lg; ++b) z += W[a * Lg + b] * U[b];
+        r_group[(size_t)a * m + j] = z;
+      }
     }
   }
 
@@ -982,6 +1045,9 @@ struct Stratum {
 // contrast when there are two). rho sets the between-subject weights
 // w_i = n_i / (1 + (n_i - 1) rho). covariates (one row per subject, as
 // group_code) adjust the group term; NULL means an intercept only.
+// values / value_offsets as in cpp_delta2_contrast(). robust = true
+// studentises the group term by each level's own residual variance (HC)
+// instead of the pooled permutation variance.
 //
 // [[Rcpp::export]]
 Rcpp::List cpp_delta2_score(const Rcpp::RawVector& bitset_raw,
@@ -998,7 +1064,8 @@ Rcpp::List cpp_delta2_score(const Rcpp::RawVector& bitset_raw,
                             double rho,
                             Rcpp::Nullable<Rcpp::NumericMatrix> covariates = R_NilValue,
                             Rcpp::Nullable<Rcpp::NumericVector> values = R_NilValue,
-                            Rcpp::Nullable<Rcpp::NumericVector> value_offsets = R_NilValue) {
+                            Rcpp::Nullable<Rcpp::NumericVector> value_offsets = R_NilValue,
+                            bool robust = false) {
   if (n_words <= 0) stop("n_words must be positive.");
   NumericMatrix cov_m;
   if (covariates.isNotNull()) cov_m = NumericMatrix(covariates.get());
@@ -1009,6 +1076,7 @@ Rcpp::List cpp_delta2_score(const Rcpp::RawVector& bitset_raw,
            time_scores, terms, n_group_levels, n_time_levels, n_words,
            pep_cols.size(), NumericVector::create(rho), IntegerMatrix(0, 2),
            covariates.isNotNull() ? &cov_m : nullptr, true);
+  st.robust = robust;
   st.observed(bitset_raw, n_words, pep_cols, NumericVector(0), time_scores, group_code, vals);
   const int m = st.m;
 
@@ -1063,7 +1131,9 @@ Rcpp::List cpp_delta2_score(const Rcpp::RawVector& bitset_raw,
 // and SD over the observed labels and the draws (a first pass over the same
 // draws) before pooling. values / value_offsets (both or neither) give the
 // set bits' values, column after column in row order; without them every set
-// bit is a 1.
+// bit is a 1. robust = true studentises the group term and the pairs per
+// draw by each level's own residual variance (HC) instead of the pooled
+// permutation variance.
 //
 // [[Rcpp::export]]
 Rcpp::List cpp_delta2_contrast(const Rcpp::RawVector& bitset_raw,
@@ -1092,7 +1162,8 @@ Rcpp::List cpp_delta2_contrast(const Rcpp::RawVector& bitset_raw,
                                bool residualize = true,
                                const std::string& standardize = "none",
                                Rcpp::Nullable<Rcpp::NumericVector> values = R_NilValue,
-                               Rcpp::Nullable<Rcpp::NumericVector> value_offsets = R_NilValue) {
+                               Rcpp::Nullable<Rcpp::NumericVector> value_offsets = R_NilValue,
+                               bool robust = false) {
   if (standardize != "none" && standardize != "two_pass") {
     stop("standardize must be \"none\" or \"two_pass\".");
   }
@@ -1106,6 +1177,7 @@ Rcpp::List cpp_delta2_contrast(const Rcpp::RawVector& bitset_raw,
            time_scores, terms, n_group_levels, n_time_levels, n_words,
            pep_cols.size(), rho, pairs, covariates.isNotNull() ? &cov_m : nullptr,
            residualize);
+  st.robust = robust;
   const int m = st.m, P = st.P, N = st.N, T = st.T, K = st.K;
   const bool need_group_draws = st.do_group || st.do_inter || P > 0;
 

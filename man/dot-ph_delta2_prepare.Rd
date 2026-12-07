@@ -21,8 +21,8 @@ if given, \code{time_col}.}
 
 \item{group_cols}{Character vector of grouping columns.}
 
-\item{value_col}{Name of the value column: 0/1 presence or probabilities in
-[0, 1]. Default \code{"exist"}.}
+\item{value_col}{Name of the value column: 0/1 presence, probabilities in
+[0, 1] or non-negative counts. Default \code{"exist"}.}
 
 \item{time_col}{Optional name of the timepoint column. If \code{NULL}, every
 sample gets the single timepoint level 1.}
@@ -55,16 +55,16 @@ bitset columns.
 \item \code{bitset_raw}, \code{bitset_m}, \code{bitset_words}: packed 64-bit bitset of the
 nonzero values, \code{bitset_m} peptide columns with \code{bitset_words} words
 each, as returned by \code{build_bitset_unpaired()}.
-\item \code{value_type}: \code{"binary"} (every nonzero value is 1) or
-\code{"probability"}.
-\item \code{values}, \code{value_offsets}: for probabilities, the values of the set
-bits, column after column in row order, and the offset of each column
-in \code{values} (\code{bitset_m + 1} entries); \code{NULL} for 0/1.
+\item \code{value_type}: \code{"binary"} (every nonzero value is 1), \code{"probability"}
+(all in \eqn{(0, 1]}) or \code{"count"} (any above 1).
+\item \code{values}, \code{value_offsets}: for probabilities and counts, the values of
+the set bits, column after column in row order, and the offset of each
+column in \code{values} (\code{bitset_m + 1} entries); \code{NULL} for 0/1.
 }
 }
 \description{
 Build the sample-level presence bitset (with the values of
-its set bits for probabilities) and the index vectors that map samples to
-subjects, timepoints and group levels.
+its set bits for probabilities and counts) and the index vectors that map
+samples to subjects, timepoints and group levels.
 }
 \keyword{internal}

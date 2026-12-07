@@ -5,12 +5,12 @@ build_bitset_unpaired <- function(hits_by_peptide, N) {
     .Call(`_phiper_build_bitset_unpaired`, hits_by_peptide, N)
 }
 
-cpp_delta2_score <- function(bitset_raw, n_words, pep_cols, sample_rows, sample_subject, group_code, time_code, group_scores, time_scores, terms, n_group_levels, n_time_levels, rho, covariates = NULL, values = NULL, value_offsets = NULL) {
-    .Call(`_phiper_cpp_delta2_score`, bitset_raw, n_words, pep_cols, sample_rows, sample_subject, group_code, time_code, group_scores, time_scores, terms, n_group_levels, n_time_levels, rho, covariates, values, value_offsets)
+cpp_delta2_score <- function(bitset_raw, n_words, pep_cols, sample_rows, sample_subject, group_code, time_code, group_scores, time_scores, terms, n_group_levels, n_time_levels, rho, covariates = NULL, values = NULL, value_offsets = NULL, robust = FALSE) {
+    .Call(`_phiper_cpp_delta2_score`, bitset_raw, n_words, pep_cols, sample_rows, sample_subject, group_code, time_code, group_scores, time_scores, terms, n_group_levels, n_time_levels, rho, covariates, values, value_offsets, robust)
 }
 
-cpp_delta2_contrast <- function(bitset_raw, n_words, pep_cols, sample_rows, sample_subject, group_code, time_code, group_scores, time_scores, terms, n_group_levels, n_time_levels, rho, group_draws, time_draws, pairs, adj_weight, weight_mode, aggregate_stat, perm_method, strat_bins, winsor_z, min_m_eff, covariates = NULL, residualize = TRUE, standardize = "none", values = NULL, value_offsets = NULL) {
-    .Call(`_phiper_cpp_delta2_contrast`, bitset_raw, n_words, pep_cols, sample_rows, sample_subject, group_code, time_code, group_scores, time_scores, terms, n_group_levels, n_time_levels, rho, group_draws, time_draws, pairs, adj_weight, weight_mode, aggregate_stat, perm_method, strat_bins, winsor_z, min_m_eff, covariates, residualize, standardize, values, value_offsets)
+cpp_delta2_contrast <- function(bitset_raw, n_words, pep_cols, sample_rows, sample_subject, group_code, time_code, group_scores, time_scores, terms, n_group_levels, n_time_levels, rho, group_draws, time_draws, pairs, adj_weight, weight_mode, aggregate_stat, perm_method, strat_bins, winsor_z, min_m_eff, covariates = NULL, residualize = TRUE, standardize = "none", values = NULL, value_offsets = NULL, robust = FALSE) {
+    .Call(`_phiper_cpp_delta2_contrast`, bitset_raw, n_words, pep_cols, sample_rows, sample_subject, group_code, time_code, group_scores, time_scores, terms, n_group_levels, n_time_levels, rho, group_draws, time_draws, pairs, adj_weight, weight_mode, aggregate_stat, perm_method, strat_bins, winsor_z, min_m_eff, covariates, residualize, standardize, values, value_offsets, robust)
 }
 
 cpp_delta2_prevalence <- function(bitset_raw, n_words, pep_cols, sample_rows, sample_subject, group_code, time_code, n_group_levels, n_time_levels, adj_weight, values = NULL, value_offsets = NULL) {

@@ -40,7 +40,8 @@
 #' @param adjusted Logical; use `prevalence_adj` (inverse-propensity
 #'   weighted group levels).
 #' @return A tibble with `feature`, `peptide_id`, `group1`, `group2`,
-#'   `prop1`, `prop2`, `n1`, `n2`.
+#'   `prop1`, `prop2`, `n1`, `n2`, and the attributes `value_type` and
+#'   `value_col` of the result (counts change the plotters' axes).
 #' @keywords internal
 .ph_delta2_prev_tbl <- function(x, term = c("group", "time"),
                                 group_col = NULL, adjusted = FALSE) {
@@ -83,7 +84,62 @@
       n2 = pep$n[b][ib]
     )
   })
-  dplyr::bind_rows(out)
+  out <- dplyr::bind_rows(out)
+  attr(out, "value_type") <- x$meta$value_type
+  attr(out, "value_col") <- x$meta$value_col
+  out
+}
+
+# Counts: the prevalence plotters show means of the counts on log axes
+# (log1p, and a signed pseudo-log for differences) as plain numbers instead
+# of prevalences on percent axes. The label of the plotted quantity
+# ("mean cpm"), or NULL for prevalences (0/1, probabilities, compute_pop()
+# tables).
+.ph_delta2_count_label <- function(prev_tbl) {
+  if (!identical(attr(prev_tbl, "value_type"), "count")) {
+    return(NULL)
+  }
+  paste("mean", attr(prev_tbl, "value_col"))
+}
+
+# Axis breaks for counts (x: the data or the axis limits): 0 and the powers
+# of ten up to the largest |x|, with 2 and 5 times each when that spans few
+# decades (mirrored for signed axes, without +-1 over many decades, where
+# they would sit on 0); evenly spaced breaks when fewer than two of those
+# fall in the range of x. And their labels.
+.ph_delta2_count_breaks <- function(x, signed = FALSE) {
+  x <- x[is.finite(x)]
+  top <- max(1, abs(x))
+  k <- 10^(0:ceiling(log10(top)))
+  if (length(k) <= 3L) {
+    k <- sort(c(k, 2 * k, 5 * k))
+  } else if (signed) {
+    k <- k[-1L]
+  }
+  b <- if (signed) c(-rev(k), 0, k) else c(0, k)
+  if (length(x) && sum(b >= min(x) & b <= max(x)) < 2L) b <- pretty(x)
+  b
+}
+.ph_delta2_count_text <- function(v) {
+  out <- format(v, big.mark = ",", scientific = FALSE, trim = TRUE)
+  out[is.na(v)] <- NA
+  out
+}
+
+# plotly has no log1p axis: positions of counts on log10(1 + x), or for
+# differences asinh(x / 2) / log(10) (ggplot2's "pseudo_log" in base 10)
+.ph_delta2_count_pos <- function(x, signed = FALSE) {
+  if (signed) asinh(x / 2) / log(10) else log10(1 + x)
+}
+
+# plotly axis ticks at .ph_delta2_count_breaks() for positions from
+# .ph_delta2_count_pos()
+.ph_delta2_count_ticks <- function(x, signed = FALSE) {
+  v <- .ph_delta2_count_breaks(x, signed)
+  list(
+    tickmode = "array", tickvals = .ph_delta2_count_pos(v, signed),
+    ticktext = .ph_delta2_count_text(v)
+  )
 }
 
 #' @title Internal helper: .ph_delta2_forest_tbl

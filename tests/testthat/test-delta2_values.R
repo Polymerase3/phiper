@@ -1,8 +1,9 @@
 # tests/testthat/test-delta2_values.R
 #
-# compute_delta2() with values (probabilities) in place of 0/1 presence: the
-# value path of the kernels against the 0/1 path, against brute-force
-# enumeration of the permutation null, and on the user-facing function.
+# compute_delta2() with values (probabilities, counts) in place of 0/1
+# presence: the value path of the kernels against the 0/1 path, against
+# brute-force enumeration of the permutation null, the robust (HC) score of
+# counts against a reference in R, and the user-facing function.
 
 # samples of nine subjects in three groups (two or three visits)
 .dv_samples <- function(time = TRUE) {
@@ -68,15 +69,59 @@
 .dv_score <- function(pd, group_code = pd$des$group_code,
                       time_code = pd$des$time_code, rho = 0.3,
                       covariates = NULL, values = pd$prep$values,
-                      value_offsets = pd$prep$value_offsets) {
+                      value_offsets = pd$prep$value_offsets, robust = FALSE) {
   p <- pd$prep
   d <- pd$des
   cpp_delta2_score(
     p$bitset_raw, p$bitset_words, seq_len(p$bitset_m),
     seq_along(p$samples_order), p$sample_subject, group_code, time_code,
     d$group_scores, d$time_scores, d$terms, d$n_group_levels,
-    d$n_time_levels, rho, covariates, values, value_offsets
+    d$n_time_levels, rho, covariates, values, value_offsets, robust
   )
+}
+
+# sample x peptide values in the order of the prepared data
+.dv_Y <- function(pd, samples, V) {
+  p <- pd$prep
+  V[
+    match(p$samples_order, samples$sample_id),
+    match(p$peptides_order, sprintf("p%02d", seq_len(ncol(V)))),
+    drop = FALSE
+  ]
+}
+
+# Robust (HC) score of every peptide (one column each), computed directly:
+# the WLS fit of the subject means on the covariates under the null, its
+# weighted residuals u, U = sum_i c_i u_i and V = sum_i c_i c_i' u_i^2 with
+# c_i the subject's centred group design, z = V^(-1/2) U. With pair = c(a, b)
+# only the pair's subjects, with the design 1{level b}.
+.dv_hc_ref <- function(Y, subj, group_code, rho, covariates = NULL,
+                       pair = NULL) {
+  n_i <- tabulate(subj)
+  ybar <- rowsum(Y, subj) / n_i
+  w <- n_i / (1 + (n_i - 1) * rho)
+  Z <- cbind(rep(1, length(w)), covariates)
+  K <- max(group_code)
+  G <- if (!is.null(pair)) {
+    matrix(as.numeric(group_code == pair[2]))
+  } else if (K == 2) {
+    matrix(group_code - 1)
+  } else {
+    diag(K)[group_code, , drop = FALSE]
+  }
+  keep <- if (is.null(pair)) seq_along(w) else which(group_code %in% pair)
+  w <- w[keep]
+  Z <- Z[keep, , drop = FALSE]
+  C <- sweep(G[keep, , drop = FALSE], 2, colMeans(G[keep, , drop = FALSE]))
+  z <- apply(ybar[keep, , drop = FALSE], 2, function(y) {
+    a <- solve(crossprod(Z, w * Z), crossprod(Z, w * y))
+    u <- as.vector(w * (y - Z %*% a))
+    e <- eigen(crossprod(C * u), symmetric = TRUE)
+    ok <- e$values > 1e-10 * max(e$values)
+    Ev <- e$vectors[, ok, drop = FALSE]
+    Ev %*% (crossprod(Ev, crossprod(C, u)) / sqrt(e$values[ok]))
+  })
+  matrix(z, ncol = ncol(Y)) # components x peptides
 }
 
 # all labellings of a vector of labels (small n only)
@@ -299,7 +344,7 @@ test_that("compute_delta2() reads probabilities as expected prevalence", {
   expect_identical(res_bin$meta$value_type, "binary")
 })
 
-test_that("value_col must hold one value in [0, 1] per sample and peptide", {
+test_that("value_col must hold one non-negative value per sample and peptide", {
   samples <- .dv_samples()
   df <- .dv_long(samples, .dv_values(nrow(samples), 3, seed = 2))
   run <- function(d) {
@@ -308,12 +353,197 @@ test_that("value_col must hold one value in [0, 1] per sample and peptide", {
       B_permutations = 100L
     )
   }
-  counts <- df
-  counts$p_hit <- counts$p_hit * 40
-  expect_error(run(counts), "above 1")
   neg <- df
   neg$p_hit[3] <- -0.2
   expect_error(run(neg), "non-negative")
   dup <- rbind(df, df[df$p_hit > 0, ][1, ])
   expect_error(run(dup), "one value per sample and peptide")
+  dup$p_hit <- dup$p_hit * 40
+  expect_error(run(dup), "one value per sample and peptide")
+})
+
+# --- counts: robust (HC) score ------------------------------------------------
+
+# skewed counts (CPM-like), every peptide nonzero somewhere
+.dv_counts <- function(n, m, seed) {
+  set.seed(seed)
+  V <- matrix(round(stats::rgamma(n * m, shape = 0.6, scale = 40), 1), n, m)
+  V[matrix(stats::runif(n * m) < 0.4, n, m)] <- 0
+  V[1, colSums(V) == 0] <- 25
+  V
+}
+
+test_that("the robust group term matches its HC reference", {
+  age <- matrix(c(31, 45, 52, 38, 60, 41, 55, 47, 35))
+  # three groups (omnibus) and two groups (one contrast column)
+  for (K in c(3, 2)) {
+    samples <- .dv_samples(time = FALSE)
+    if (K == 2) {
+      samples$group <- ifelse(samples$subject_id %in% c("s1", "s4", "s9"),
+        "A", "B"
+      )
+    }
+    V <- .dv_counts(nrow(samples), 6, seed = 20 + K)
+    pd <- .dv_prep(.dv_long(samples, V, "cnt"),
+      value_col = "cnt", time_col = NULL
+    )
+    expect_identical(pd$prep$value_type, "count")
+    Y <- .dv_Y(pd, samples, V)
+    set.seed(K)
+    labs <- c(
+      list(pd$des$group_code),
+      replicate(3, sample(pd$des$group_code), simplify = FALSE)
+    )
+    for (L in labs) {
+      for (cov in list(NULL, age)) {
+        for (rho in c(0, 0.4)) {
+          got <- .dv_score(pd,
+            group_code = L, rho = rho, covariates = cov, robust = TRUE
+          )$group
+          ref <- .dv_hc_ref(Y, pd$prep$sample_subject, L, rho, cov)
+          expect_equal(unname(got), t(ref), tolerance = 1e-10)
+        }
+      }
+    }
+    # robust = FALSE keeps the pooled score
+    expect_false(isTRUE(all.equal(
+      .dv_score(pd, robust = TRUE)$group, .dv_score(pd)$group
+    )))
+  }
+})
+
+test_that("robust pairs match their HC reference", {
+  samples <- .dv_samples(time = FALSE)
+  # unequal levels (2, 4 and 3 subjects): the HC variance weights each
+  # level's residuals by the other level's share
+  samples$group <- c(
+    s1 = "A", s2 = "A", s3 = "B", s4 = "B", s5 = "B", s6 = "B", s7 = "C",
+    s8 = "C", s9 = "C"
+  )[samples$subject_id]
+  V <- .dv_counts(nrow(samples), 4, seed = 31)
+  pd <- .dv_prep(.dv_long(samples, V, "cnt"),
+    value_col = "cnt", time_col = NULL
+  )
+  p <- pd$prep
+  d <- pd$des
+  Y <- .dv_Y(pd, samples, V)
+  age <- matrix(c(31, 45, 52, 38, 60, 41, 55, 47, 35))
+  pairs <- t(utils::combn(3L, 2L))
+  for (cov in list(NULL, age)) {
+    # one peptide at a time: the pooled T of a pair is that peptide's z
+    for (j in seq_len(p$bitset_m)) {
+      res <- cpp_delta2_contrast(p$bitset_raw, p$bitset_words, j,
+        seq_along(p$samples_order), p$sample_subject, d$group_code,
+        d$time_code, d$group_scores, d$time_scores, "group",
+        d$n_group_levels, d$n_time_levels, 0.4, matrix(d$group_code),
+        matrix(0L, 0, 0), pairs, numeric(0), "equal", "stouffer", "mid_p",
+        0, 50, 0, cov,
+        values = p$values, value_offsets = p$value_offsets, robust = TRUE
+      )
+      ref <- vapply(seq_len(nrow(pairs)), function(q) {
+        .dv_hc_ref(Y[, j, drop = FALSE], p$sample_subject, d$group_code,
+          0.4, cov,
+          pair = pairs[q, ]
+        )[1, 1]
+      }, numeric(1))
+      expect_equal(res$pairs$T_obs, ref, tolerance = 1e-10)
+    }
+  }
+})
+
+test_that("compute_delta2() tests counts with the robust group score", {
+  samples <- .dv_samples()
+  samples <- samples[samples$timepoint != "T3", ]
+  df <- .dv_long(samples, .dv_values(nrow(samples), 8, seed = 14))
+  df$cnt <- 50 * df$p_hit
+  run <- function(value_col, ...) {
+    set.seed(3)
+    compute_delta2(df,
+      rank_cols = "peptide_id", group_cols = "group", value_col = value_col,
+      time_col = "timepoint", B_permutations = 200L, ...
+    )
+  }
+  # the same values times 50: counts, against probabilities pooled the way
+  # counts are (equal weights, no strata)
+  expect_no_warning(res_c <- run("cnt"))
+  res_p <- run("p_hit", weight_mode = "equal", strat_bins = 0)
+  expect_identical(res_c$meta$value_type, "count")
+  expect_identical(res_c$meta$value_col, "cnt")
+  expect_equal(res_c$peptides$prevalence, 50 * res_p$peptides$prevalence,
+    tolerance = 1e-12
+  )
+  # time: the same score, scale-free; group and pairs: studentised per level
+  tt <- c("T_time", "p_time")
+  expect_equal(res_c$terms[tt], res_p$terms[tt], tolerance = 1e-12)
+  expect_false(isTRUE(all.equal(res_c$terms$T_group, res_p$terms$T_group)))
+  expect_false(isTRUE(all.equal(res_c$pairwise$T_obs, res_p$pairwise$T_obs)))
+
+  expect_warning(
+    run("cnt", weight_mode = "se_invvar", rho_by_stratum = TRUE),
+    "ignored: weight_mode"
+  )
+})
+
+test_that("the prevalence plotters draw counts on log axes", {
+  samples <- .dv_samples()
+  samples <- samples[samples$timepoint != "T3", ]
+  # peptides from about 1 to 10,000 CPM
+  V <- .dv_counts(nrow(samples), 6, seed = 5)
+  V <- V * rep(10^(-1:4), each = nrow(V))
+  df <- .dv_long(samples, V, "cpm")
+  set.seed(2)
+  res <- compute_delta2(df,
+    rank_cols = "peptide_id", group_cols = "group", value_col = "cpm",
+    B_permutations = 100L
+  )
+  tbl <- .ph_delta2_prev_tbl(res)
+  expect_identical(.ph_delta2_count_label(tbl), "mean cpm")
+  expect_null(.ph_delta2_count_label(data.frame(prop1 = 1)))
+  # log breaks over decades, 1-2-5 over few, evenly spaced over a narrow range
+  expect_identical(
+    .ph_delta2_count_breaks(c(0, 5000)), c(0, 10^(0:4))
+  )
+  expect_identical(
+    .ph_delta2_count_breaks(c(-3, 40), signed = TRUE),
+    c(-500, -200, -100, -50, -20, -10, -5, -2, -1, 0, 1, 2, 5, 10, 20, 50,
+      100, 200, 500)
+  )
+  expect_identical(
+    .ph_delta2_count_breaks(c(-5000, 300), signed = TRUE),
+    c(-10000, -1000, -100, -10, 0, 10, 100, 1000, 10000)
+  )
+  expect_identical(.ph_delta2_count_breaks(c(7, 18)), pretty(c(7, 18)))
+
+  p <- deltaplot(res, group_pair_values = c("A", "B"), add_smooth = FALSE)
+  b <- ggplot2::ggplot_build(p)
+  expect_identical(p$scales$get_scales("x")$trans$name, "log1p")
+  expect_identical(p$scales$get_scales("y")$trans$name, "pseudo_log")
+  expect_match(p$labels$x, "Pooled mean cpm")
+  lab_x <- b$layout$panel_params[[1]]$x$get_labels()
+  lab_x <- lab_x[!is.na(lab_x)]
+  expect_gt(length(lab_x), 1)
+  expect_true(all(lab_x %in% .ph_delta2_count_text(c(0, 10^(0:5)))))
+
+  e <- ecdf_plot(res, group_pair_values = c("A", "B"))
+  expect_identical(e$scales$get_scales("x")$trans$name, "log1p")
+  expect_identical(e$labels$x, "Mean cpm")
+  expect_s3_class(ggplot2::ggplot_build(e), "ggplot_built")
+  # prevalences keep their percent axes
+  tb <- .ph_delta2_prev_tbl(res)
+  e01 <- ecdf_plot(data.frame(
+    group1 = tb$group1, group2 = tb$group2,
+    prop1 = tb$prop1 / 1e3, prop2 = tb$prop2 / 1e3
+  ), group_pair_values = c("A", "B"))
+  expect_identical(e01$scales$get_scales("x")$trans$name, "identity")
+  expect_equal(e01$scales$get_scales("y")$limits, c(0, 1))
+
+  skip_if_not_installed("plotly")
+  pi <- deltaplot_interactive(res,
+    group_pair_values = c("A", "B"), add_smooth = FALSE
+  )
+  ax <- pi$x$layoutAttrs[[1]]$xaxis
+  expect_identical(ax$ticktext[1:2], c("0", "1"))
+  expect_equal(ax$tickvals[1:2], c(0, log10(2)))
+  ei <- ecdf_plot_interactive(res, group_pair_values = c("A", "B"))
+  expect_match(ei$x$layoutAttrs[[1]]$xaxis$title, "Mean cpm")
 })

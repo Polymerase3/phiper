@@ -61,6 +61,7 @@ reference:
     contents:
       - compute_delta
       - compute_delta2
+      - add_cpm
       - deltaplot
       - deltaplot_interactive
       - forestplot

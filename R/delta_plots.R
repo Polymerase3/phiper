@@ -95,6 +95,8 @@ deltaplot <- function(
       prev_tbl, match.arg(term), group_col, adjusted
     )
   }
+  cnt <- .ph_delta2_count_label(prev_tbl)
+  noun <- cnt %||% "prevalence"
   # ---- Basic checks -----------------------------------------------------------
   d <- prev_tbl
   .ph_log_info("Preparing delta prevalence plot.")
@@ -225,7 +227,11 @@ deltaplot <- function(
     ) |>
     dplyr::filter(is.finite(pooled), is.finite(delta)) |>
     dplyr::mutate(
-      pooled_clip = pmin(pmax(as.numeric(pooled), 1e-6), 1 - 1e-6)
+      pooled_clip = if (is.null(cnt)) {
+        pmin(pmax(as.numeric(pooled), 1e-6), 1 - 1e-6)
+      } else {
+        pmax(as.numeric(pooled), 0)
+      }
     )
 
   if (!nrow(w)) {
@@ -237,8 +243,15 @@ deltaplot <- function(
              smooth may be unstable.")
   }
 
-  # Arrow near right edge of observed range
+  # Arrow near right edge of observed range; for counts its length is a
+  # share of the pseudo-log y axis
   arrow_x <- max(w$pooled_clip, na.rm = TRUE) * arrow_x_frac
+  arrow_y <- 0.06
+  text_y <- 0.065
+  if (!is.null(cnt)) {
+    arrow_y <- 2 * sinh(0.3 * max(asinh(abs(w$delta) / 2)))
+    text_y <- 1.1 * arrow_y
+  }
 
   # ---- Plot ------------------------------------------------------------------
   if (point_jitter_width > 0 || point_jitter_height > 0) {
@@ -248,7 +261,11 @@ deltaplot <- function(
         jy = stats::runif(nrow(w), -point_jitter_height, point_jitter_height)
       )
     })
-    x_jit <- pmin(pmax(w$pooled_clip + jitter_vals$jx, 1e-6), 1 - 1e-6)
+    x_jit <- if (is.null(cnt)) {
+      pmin(pmax(w$pooled_clip + jitter_vals$jx, 1e-6), 1 - 1e-6)
+    } else {
+      pmax(w$pooled_clip + jitter_vals$jx, 0)
+    }
     y_jit <- w$delta + jitter_vals$jy
   } else {
     x_jit <- w$pooled_clip
@@ -258,6 +275,25 @@ deltaplot <- function(
   w_plot <- w
   w_plot$pooled_jit <- x_jit
   w_plot$delta_jit <- y_jit
+
+  xy_scales <- if (is.null(cnt)) {
+    list(
+      ggplot2::scale_x_continuous(labels = .ph_percent_format(accuracy = 1)),
+      ggplot2::scale_y_continuous(labels = .ph_percent_format(accuracy = 0.1))
+    )
+  } else {
+    list(
+      ggplot2::scale_x_continuous(
+        transform = "log1p", breaks = .ph_delta2_count_breaks,
+        labels = .ph_delta2_count_text
+      ),
+      ggplot2::scale_y_continuous(
+        transform = "pseudo_log",
+        breaks = function(lim) .ph_delta2_count_breaks(lim, signed = TRUE),
+        labels = .ph_delta2_count_text
+      )
+    )
+  }
 
   p <- ggplot2::ggplot(w_plot, ggplot2::aes(pooled_jit, delta_jit)) +
     ggplot2::geom_hline(yintercept = 0, linetype = 2) +
@@ -277,43 +313,41 @@ deltaplot <- function(
   p <- p +
     ggplot2::annotate(
       "segment",
-      x = arrow_x, xend = arrow_x, y = 0, yend = 0.06,
+      x = arrow_x, xend = arrow_x, y = 0, yend = arrow_y,
       colour = arrow_color, linewidth = 0.6,
       arrow = grid::arrow(length = grid::unit(arrow_head_length_mm, "mm"))
     ) +
     ggplot2::annotate(
       "text",
-      x = arrow_x, y = 0.065,
+      x = arrow_x, y = text_y,
       label = paste0("More in ", g2_lab),
       colour = arrow_color, fontface = "bold", vjust = 0
     ) +
     ggplot2::annotate(
       "segment",
-      x = arrow_x, xend = arrow_x, y = 0, yend = -0.06,
+      x = arrow_x, xend = arrow_x, y = 0, yend = -arrow_y,
       colour = arrow_color, linewidth = 0.6,
       arrow = grid::arrow(length = grid::unit(arrow_head_length_mm, "mm"))
     ) +
     ggplot2::annotate(
       "text",
-      x = arrow_x, y = -0.065,
+      x = arrow_x, y = -text_y,
       label = paste0("More in ", g1_lab),
       colour = arrow_color, fontface = "bold", vjust = 1
     ) +
-    ggplot2::scale_x_continuous(labels = .ph_percent_format(accuracy = 1)) +
-    ggplot2::scale_y_continuous(
-      labels = .ph_percent_format(accuracy = 0.1)
-    ) +
+    xy_scales +
     ggplot2::labs(
       title = plot_title %||%
         paste0(
-          "Per-peptide shift vs pooled prevalence (", g2_lab, " - ",
+          "Per-peptide shift vs pooled ", noun, " (", g2_lab, " - ",
           g1_lab, ")"
         ),
       subtitle = plot_subtitle,
       x = x_label %||%
-        paste0("Pooled prevalence (", g1_lab, " & ", g2_lab, ")"),
+        paste0("Pooled ", noun, " (", g1_lab, " & ", g2_lab, ")"),
       y = y_label %||%
-        bquote(Delta ~ "prevalence (" * .(g2_lab) ~ "-" ~ .(g1_lab) * ")")
+        bquote(Delta ~ .(paste0(noun, " (")) * .(g2_lab) ~ "-" ~
+          .(g1_lab) * ")")
     ) +
     ggplot2::coord_cartesian(clip = "off") +
     ggplot2::theme_classic() +
@@ -426,6 +460,8 @@ deltaplot_interactive <- function(
       prev_tbl, match.arg(term), group_col, adjusted
     )
   }
+  cnt <- .ph_delta2_count_label(prev_tbl)
+  noun <- cnt %||% "prevalence"
   rlang::check_installed("plotly")
   # ---- Input validation ------------------------------------------------------
   chk::chk_data(prev_tbl)
@@ -586,6 +622,14 @@ deltaplot_interactive <- function(
     dplyr::filter(is.finite(pooled), is.finite(delta)) |>
     dplyr::mutate(pooled_clip = pmin(pmax(as.numeric(pooled), 1e-6), 1 - 1e-6))
   if (!nrow(w)) stop("No finite rows to plot.")
+  # counts: plot positions on log10(1 + x) and a signed pseudo-log, the
+  # values themselves for the hover text and the ticks
+  if (!is.null(cnt)) {
+    w$pooled_raw <- pmax(as.numeric(w$pooled), 0)
+    w$delta_raw <- w$delta
+    w$pooled_clip <- .ph_delta2_count_pos(w$pooled_raw)
+    w$delta <- .ph_delta2_count_pos(w$delta_raw, signed = TRUE)
+  }
 
   # ---- Optional display jitter ----------------------------------------------
   if (point_jitter_width > 0 || point_jitter_height > 0) {
@@ -595,7 +639,11 @@ deltaplot_interactive <- function(
         jy = stats::runif(nrow(w), -point_jitter_height, point_jitter_height)
       )
     })
-    x_jit <- pmin(pmax(w$pooled_clip + jitter_vals$jx, 1e-6), 1 - 1e-6)
+    x_jit <- if (is.null(cnt)) {
+      pmin(pmax(w$pooled_clip + jitter_vals$jx, 1e-6), 1 - 1e-6)
+    } else {
+      pmax(w$pooled_clip + jitter_vals$jx, 0)
+    }
     y_jit <- w$delta + jitter_vals$jy
   } else {
     x_jit <- w$pooled_clip
@@ -618,7 +666,8 @@ deltaplot_interactive <- function(
 
   # ---- Arrow and label geometry ----------------------------------------------
   # axes in data units
-  xr <- c(0, 1) # pooled_clip always [0,1]
+  xr <- c(0, 1) # pooled_clip always [0,1] (counts: [0, max])
+  if (!is.null(cnt)) xr <- c(0, max(w$pooled_clip, 1e-6))
   yr <- range(w$delta, na.rm = TRUE)
   if (!is.finite(diff(yr)) || diff(yr) == 0) yr <- c(-0.05, 0.05)
   xspan <- diff(xr)
@@ -646,24 +695,33 @@ deltaplot_interactive <- function(
       digits = 2
     ))
   }
-  hover_text <- sprintf(
-    paste0(
-      "<b>%s</b><br>",
-      "%s: %s/%s (%s)<br>",
-      "%s: %s/%s (%s)<br>",
-      "p (Fisher, wBH): %s<br>",
-      "pooled: %s<br>",
-      "\u0394: %s"
-    ),
-    w$feature,
-    g1_lab, ifelse(is.na(w$n1), "NA", w$n1),
-    ifelse(is.na(w$N1), "NA", w$N1), fmt_pct(w$pct1),
-    g2_lab, ifelse(is.na(w$n2), "NA", w$n2),
-    ifelse(is.na(w$N2), "NA", w$N2), fmt_pct(w$pct2),
-    fmt_p(w$p_adj_wbh),
-    .ph_percent(w$pooled_clip, accuracy = 0.1),
-    .ph_percent(w$delta, accuracy = 0.1)
-  )
+  hover_text <- if (is.null(cnt)) {
+    sprintf(
+      paste0(
+        "<b>%s</b><br>",
+        "%s: %s/%s (%s)<br>",
+        "%s: %s/%s (%s)<br>",
+        "p (Fisher, wBH): %s<br>",
+        "pooled: %s<br>",
+        "\u0394: %s"
+      ),
+      w$feature,
+      g1_lab, ifelse(is.na(w$n1), "NA", w$n1),
+      ifelse(is.na(w$N1), "NA", w$N1), fmt_pct(w$pct1),
+      g2_lab, ifelse(is.na(w$n2), "NA", w$n2),
+      ifelse(is.na(w$N2), "NA", w$N2), fmt_pct(w$pct2),
+      fmt_p(w$p_adj_wbh),
+      .ph_percent(w$pooled_clip, accuracy = 0.1),
+      .ph_percent(w$delta, accuracy = 0.1)
+    )
+  } else {
+    fmt_v <- function(x) formatC(x, format = "g", digits = 4)
+    sprintf(
+      "<b>%s</b><br>%s %s: %s<br>%s %s: %s<br>pooled: %s<br>\u0394: %s",
+      w$feature, cnt, g1_lab, fmt_v(w$pct1 / 100), cnt, g2_lab,
+      fmt_v(w$pct2 / 100), fmt_v(w$pooled_raw), fmt_v(w$delta_raw)
+    )
+  }
 
   # ---- Build plotly figure ---------------------------------------------------
   plt <- plotly::plot_ly() |>
@@ -691,21 +749,34 @@ deltaplot_interactive <- function(
   plt <- plt |>
     plotly::layout(
       title = list(text = paste0(
-        plot_title %||% sprintf("Per-peptide shift vs pooled prevalence
-                                ( %s \u2212 %s )", g2_lab, g1_lab),
+        plot_title %||% sprintf("Per-peptide shift vs pooled %s
+                                ( %s \u2212 %s )", noun, g2_lab, g1_lab),
         if (!is.null(plot_subtitle)) {
           sprintf("<br><sup>%s</sup>", plot_subtitle)
         } else {
           ""
         }
       )),
-      xaxis = list(
-        title = sprintf("Pooled prevalence (%s & %s)", g1_lab, g2_lab),
-        tickformat = ".0%%", range = xr
+      xaxis = c(
+        list(
+          title = sprintf("Pooled %s (%s & %s)", noun, g1_lab, g2_lab),
+          range = xr
+        ),
+        if (is.null(cnt)) {
+          list(tickformat = ".0%%")
+        } else {
+          .ph_delta2_count_ticks(w$pooled_raw)
+        }
       ),
-      yaxis = list(
-        title = sprintf("\u0394 prevalence (%s \u2212 %s)", g2_lab, g1_lab),
-        tickformat = ".1%"
+      yaxis = c(
+        list(title = sprintf(
+          "\u0394 %s (%s \u2212 %s)", noun, g2_lab, g1_lab
+        )),
+        if (is.null(cnt)) {
+          list(tickformat = ".1%")
+        } else {
+          .ph_delta2_count_ticks(w$delta_raw, signed = TRUE)
+        }
       ),
       annotations = list(
         # arrow up
@@ -1718,6 +1789,7 @@ ecdf_plot <- function(
       prev_tbl, match.arg(term), group_col, adjusted
     )
   }
+  cnt <- .ph_delta2_count_label(prev_tbl)
   # ---- input validation ------------------------------------------------------
   chk::chk_data(prev_tbl)
   if (!is.null(group_pair_values)) {
@@ -1846,24 +1918,38 @@ ecdf_plot <- function(
       linewidth = line_width_pt, alpha = line_alpha,
       direction = "hv"
     ) +
-    ggplot2::scale_x_continuous(
-      labels = .ph_percent_format(accuracy = 1),
-      limits = c(0, 1)
-    ) +
+    (if (is.null(cnt)) {
+      ggplot2::scale_x_continuous(
+        labels = .ph_percent_format(accuracy = 1),
+        limits = c(0, 1)
+      )
+    } else {
+      ggplot2::scale_x_continuous(
+        transform = "log1p", breaks = .ph_delta2_count_breaks,
+        labels = .ph_delta2_count_text
+      )
+    }) +
     ggplot2::scale_y_continuous(
       labels = .ph_percent_format(accuracy = 1),
       limits = c(0, 1)
     ) +
     ggplot2::labs(
       title = plot_title %||%
-        sprintf("ECDF of per-peptide prevalence (%s vs %s)", g2_lab, g1_lab),
+        sprintf(
+          "ECDF of per-peptide %s (%s vs %s)", cnt %||% "prevalence",
+          g2_lab, g1_lab
+        ),
       subtitle = plot_subtitle %||% if (!is.null(ks_txt)) {
         bquote(.(ks_txt) ~ "|" ~ Delta ~ "median =" ~
-                 .(.ph_percent(dmed, accuracy = 0.1)))
+                 .(if (is.null(cnt)) {
+                   .ph_percent(dmed, accuracy = 0.1)
+                 } else {
+                   formatC(dmed, format = "g", digits = 3)
+                 }))
       } else {
         NULL
       },
-      x = x_label %||% "Prevalence",
+      x = x_label %||% if (is.null(cnt)) "Prevalence" else sub("^m", "M", cnt),
       y = y_label %||% "ECDF"
     ) +
     ggplot2::scale_color_manual(values = stats::setNames(
@@ -1971,6 +2057,7 @@ ecdf_plot_interactive <- function(
       prev_tbl, match.arg(term), group_col, adjusted
     )
   }
+  cnt <- .ph_delta2_count_label(prev_tbl)
   rlang::check_installed("plotly")
   # ---- input validation ------------------------------------------------------
   chk::chk_data(prev_tbl)
@@ -2095,14 +2182,31 @@ ecdf_plot_interactive <- function(
 
   # ---- hover formatting ------------------------------------------------------
   fmt_pct <- function(x) .ph_percent(x, accuracy = 0.1)
+  fmt_x <- if (is.null(cnt)) {
+    fmt_pct
+  } else {
+    function(x) formatC(x, format = "g", digits = 4)
+  }
   hover1 <- sprintf(
     "<b>%s</b><br>x: %s<br>F(x): %s", g1_lab,
-    fmt_pct(df1$x), fmt_pct(df1$y)
+    fmt_x(df1$x), fmt_pct(df1$y)
   )
   hover2 <- sprintf(
     "<b>%s</b><br>x: %s<br>F(x): %s", g2_lab,
-    fmt_pct(df2$x), fmt_pct(df2$y)
+    fmt_x(df2$x), fmt_pct(df2$y)
   )
+  # counts: plot positions on log10(1 + x), ticks at the values
+  x_axis <- list(title = "Prevalence", tickformat = ".0%", range = c(0, 1))
+  if (!is.null(cnt)) {
+    x_axis <- c(
+      list(title = sub("^m", "M", cnt)),
+      .ph_delta2_count_ticks(c(df1$x, df2$x))
+    )
+    df1$x <- .ph_delta2_count_pos(df1$x)
+    df2$x <- .ph_delta2_count_pos(df2$x)
+    med1 <- .ph_delta2_count_pos(med1)
+    med2 <- .ph_delta2_count_pos(med2)
+  }
 
   # ---- build plot ------------------------------------------------------------
   plt <- plotly::plot_ly() |>
@@ -2127,7 +2231,7 @@ ecdf_plot_interactive <- function(
     plotly::layout(
       title = list(text = paste0(
         plot_title %||% sprintf(
-          "ECDF of per-peptide prevalence ( %s vs %s )",
+          "ECDF of per-peptide %s ( %s vs %s )", cnt %||% "prevalence",
           g2_lab, g1_lab
         ),
         if (!is.null(plot_subtitle) || !is.null(ks_txt)) {
@@ -2135,7 +2239,7 @@ ecdf_plot_interactive <- function(
           km <- if (!is.null(ks_txt)) {
             sprintf(
               "%s | Delta-median = %s", ks_txt,
-              fmt_pct(dmed)
+              fmt_x(dmed)
             )
           } else {
             ""
@@ -2148,7 +2252,7 @@ ecdf_plot_interactive <- function(
           ""
         }
       )),
-      xaxis = list(title = "Prevalence", tickformat = ".0%", range = c(0, 1)),
+      xaxis = x_axis,
       yaxis = list(title = "ECDF", tickformat = ".0%", range = c(0, 1)),
       legend = list(orientation = "h", x = 0, y = 1.1),
       margin = list(l = 60, r = 40, b = 60, t = 70)

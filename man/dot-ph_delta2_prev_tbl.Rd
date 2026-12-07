@@ -24,7 +24,8 @@ weighted group levels).}
 }
 \value{
 A tibble with \code{feature}, \code{peptide_id}, \code{group1}, \code{group2},
-\code{prop1}, \code{prop2}, \code{n1}, \code{n2}.
+\code{prop1}, \code{prop2}, \code{n1}, \code{n2}, and the attributes \code{value_type} and
+\code{value_col} of the result (counts change the plotters' axes).
 }
 \description{
 Per-peptide prevalence of a \code{delta2_result} in the shape of
